@@ -1433,6 +1433,46 @@ void mpm::Mesh<Tdim>::update_nodal_acceleration_constraints(
   }
 }
 
+//! Create nodal velocity constraints
+template <unsigned Tdim>
+bool mpm::Mesh<Tdim>::create_nodal_velocity_constraint(
+    int set_id, const std::shared_ptr<mpm::VelocityConstraint>& constraint) {
+  bool status = true;
+  try {
+    if (set_id == -1 || node_sets_.find(set_id) != node_sets_.end()) {
+      // Create a nodal velocity constraint
+      if (constraint->dir() < Tdim)
+        nodal_velocity_constraints_.emplace_back(constraint);
+      else
+        throw std::runtime_error(
+            "Invalid direction of nodal velocity constraint");
+    } else
+      throw std::runtime_error(
+          "No node set found to assign nodal velocity constraint");
+
+  } catch (std::exception& exception) {
+    console_->error("{} #{}: {}\n", __FILE__, __LINE__, exception.what());
+    status = false;
+  }
+  return status;
+}
+
+//! Update nodal velocity constraints
+template <unsigned Tdim>
+void mpm::Mesh<Tdim>::update_nodal_velocity_constraints(double current_time) {
+  // Iterate over all nodal velocity constraints
+  for (const auto& nvelocity : nodal_velocity_constraints_) {
+    // If set id is -1, use all particles
+    int set_id = nvelocity->setid();
+    unsigned dir = nvelocity->dir();
+    double velocity = nvelocity->velocity(current_time);
+
+    this->iterate_over_node_set(
+        set_id, std::bind(&mpm::NodeBase<Tdim>::update_velocity_constraint,
+                          std::placeholders::_1, dir, velocity));
+  }
+}
+
 //! Create particle velocity constraints
 template <unsigned Tdim>
 bool mpm::Mesh<Tdim>::create_particle_velocity_constraint(
@@ -1458,13 +1498,13 @@ bool mpm::Mesh<Tdim>::create_particle_velocity_constraint(
 
 //! Apply particle velocity constraints
 template <unsigned Tdim>
-void mpm::Mesh<Tdim>::apply_particle_velocity_constraints() {
+void mpm::Mesh<Tdim>::apply_particle_velocity_constraints(double current_time) {
   // Iterate over all particle velocity constraints
   for (const auto& pvelocity : particle_velocity_constraints_) {
     // If set id is -1, use all particles
     int set_id = pvelocity->setid();
     unsigned dir = pvelocity->dir();
-    double velocity = pvelocity->velocity();
+    double velocity = pvelocity->velocity(current_time);
 
     this->iterate_over_particle_set(
         set_id,

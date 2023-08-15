@@ -220,6 +220,12 @@ class NodeBase {
   //! \param[in] velocity Applied velocity constraint
   virtual bool assign_velocity_constraint(unsigned dir, double velocity) = 0;
 
+  //! Update velocity constraint
+  //! Directions can take values between 0 and Dim * Nphases
+  //! \param[in] dir Direction of velocity constraint
+  //! \param[in] velocity Applied velocity constraint
+  virtual bool update_velocity_constraint(unsigned dir, double velocity) = 0;
+
   //! Apply velocity constraints
   virtual void apply_velocity_constraints() = 0;
 

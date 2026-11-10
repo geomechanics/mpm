@@ -195,6 +195,14 @@ class PointBase {
         "PointBase:: illegal operation!");
   };
 
+  //! Offer a nearby material point as a contact candidate (no-op by default)
+  //! \param[in] pid Material point id
+  //! \param[in] pos Material point coordinates
+  //! \param[in] vel Material point velocity
+  //! \param[in] volume Material point volume
+  virtual void update_particle_candidate(Index pid, const VectorDim& pos,
+                                         const VectorDim& vel, double volume) {}
+
  protected:
   //! Compute pack size
   //! \retval pack size of serialized object

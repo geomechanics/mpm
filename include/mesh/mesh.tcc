@@ -3238,3 +3238,38 @@ bool mpm::Mesh<Tdim>::assign_nodal_nonlocal_type(int set_id, unsigned dir,
   }
   return status;
 }
+
+//! Update particle contact candidates for boundary points using cell neighbourhoods
+template <unsigned Tdim>
+void mpm::Mesh<Tdim>::update_point_contact_candidates() {
+  if (points_.size() == 0 || particles_.size() == 0) return;
+
+  for (auto pitr = points_.cbegin(); pitr != points_.cend(); ++pitr) {
+    const auto& point = *pitr;
+    const auto cid = point->cell_id();
+    if (cid == std::numeric_limits<mpm::Index>::max()) continue;
+    if (map_cells_.find(cid) == map_cells_.end()) continue;
+
+    const auto& cell = map_cells_[cid];
+
+    for (auto pid : cell->particles()) {
+      if (map_particles_.find(pid) != map_particles_.end()) {
+        const auto& mp = map_particles_[pid];
+        point->update_particle_candidate(
+            pid, mp->coordinates(), mp->velocity(), mp->volume());
+      }
+    }
+
+    for (auto ncid : cell->neighbours()) {
+      if (map_cells_.find(ncid) == map_cells_.end()) continue;
+      const auto& ncell = map_cells_[ncid];
+      for (auto pid : ncell->particles()) {
+        if (map_particles_.find(pid) != map_particles_.end()) {
+          const auto& mp = map_particles_[pid];
+          point->update_particle_candidate(
+              pid, mp->coordinates(), mp->velocity(), mp->volume());
+        }
+      }
+    }
+  }
+}

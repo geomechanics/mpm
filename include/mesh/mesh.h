@@ -456,6 +456,9 @@ class Mesh {
   //! Apply points velocity constraints
   void assign_point_velocity_constraints();
 
+  //! Update particle contact candidates for boundary points using cell neighbourhoods
+  void update_point_contact_candidates();
+
   //! Assign nodal concentrated force
   //! \param[in] nodal_forces Force at dir on nodes
   bool assign_nodal_concentrated_forces(

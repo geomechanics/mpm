@@ -188,6 +188,19 @@ inline void mpm::MPMScheme<Tdim>::compute_forces(
       mesh_->iterate_over_particles(std::bind(
           &mpm::ParticleBase<Tdim>::map_internal_force, std::placeholders::_1));
     }
+
+#pragma omp section
+    {
+      // Spawn a task for boundary force
+      // Offer nearby particles to boundary points before evaluating contact forces
+      mesh_->update_point_contact_candidates();
+
+      // Iterate over each point to compute nodal external force
+      mesh_->iterate_over_points(
+          std::bind(&mpm::PointBase<Tdim>::map_boundary_force,
+                    std::placeholders::_1, phase));
+    }
+
   }  // Wait for tasks to finish
 
 #ifdef USE_MPI

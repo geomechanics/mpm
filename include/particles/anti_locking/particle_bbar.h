@@ -53,7 +53,6 @@ class ParticleBbar : public mpm::Particle<Tdim> {
                                          double beta_factor,
                                          double dt) noexcept override;
 
-
   //! Type of particle
   std::string type() const override {
     return (Tdim == 2) ? "P2DBBAR" : "P3DBBAR";

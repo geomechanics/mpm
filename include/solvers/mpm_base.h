@@ -101,6 +101,21 @@ class MPMBase : public MPM {
   //! Return mesh for testing
   std::shared_ptr<mpm::Mesh<Tdim>> mesh() { return mesh_; }
 
+  //! Initialise damping
+  //! \param[in] damping_props Damping properties
+  bool initialise_damping(const Json& damping_props);
+
+  //! Return damping type for testing
+  mpm::Damping damping_type() const { return damping_type_; }
+
+  //! Return Cundall damping factor for testing
+  double damping_factor() const { return damping_factor_; }
+
+  //! Return Rayleigh damping coefficients {alpha, beta} for testing
+  std::pair<double, double> rayleigh_coefficients() const {
+    return {rayleigh_alpha_, rayleigh_beta_};
+  }
+
  protected:
   //! Initialise implicit solver
   //! \param[in] lin_solver_props Linear solver properties
@@ -210,10 +225,6 @@ class MPMBase : public MPM {
   void particles_pore_pressures(
       const Json& mesh_prop,
       const std::shared_ptr<mpm::IOMesh<Tdim>>& particle_io);
-
-  //! Initialise damping
-  //! \param[in] damping_props Damping properties
-  bool initialise_damping(const Json& damping_props);
 
   //! Initialise nonlocal mesh
   //! \param[in] mesh_prop Mesh properties

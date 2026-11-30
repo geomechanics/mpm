@@ -1887,7 +1887,8 @@ Eigen::Matrix<double, 6, 6> mpm::Particle<Tdim>::get_consistent_tangent_matrix(
   // Check if state variables are initialized
   assert(!state_variables_.empty());
 
-  return material_[mpm::ParticlePhase::Solid]->compute_consistent_tangent_matrix(
-      stress_, previous_stress_, dstrain_, this,
-      &state_variables_[mpm::ParticlePhase::Solid], dt);
+  return material_[mpm::ParticlePhase::Solid]
+      ->compute_consistent_tangent_matrix(
+          stress_, previous_stress_, dstrain_, this,
+          &state_variables_[mpm::ParticlePhase::Solid], dt);
 }

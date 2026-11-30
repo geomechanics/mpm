@@ -251,7 +251,7 @@ inline void mpm::MPMScheme<Tdim>::compute_particle_kinematics(
           std::bind(&mpm::NodeBase<Tdim>::status, std::placeholders::_1));
       break;
   }
-  
+
   // Iterate over each particle to compute updated position
   mesh_->iterate_over_particles(
       std::bind(&mpm::ParticleBase<Tdim>::compute_updated_position,

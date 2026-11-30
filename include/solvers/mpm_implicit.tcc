@@ -401,8 +401,8 @@ bool mpm::MPMImplicit<Tdim>::assemble_system_equation() {
 
     // Compute local residual force
     mpm_scheme_->compute_forces(
-        gravity_, phase_, step_, set_node_concentrated_force_,
-        quasi_static_, rayleigh_damping_, rayleigh_alpha_, rayleigh_beta_);
+        gravity_, phase_, step_, set_node_concentrated_force_, quasi_static_,
+        rayleigh_damping_, rayleigh_alpha_, rayleigh_beta_);
 
     // Assemble global residual force RHS vector
     assembler_->assemble_residual_force_right();
@@ -517,8 +517,8 @@ template <unsigned Tdim>
 void mpm::MPMImplicit<Tdim>::finalise_newton_raphson_iteration() {
   // Particle kinematics and volume
   mpm_scheme_->compute_particle_kinematics(velocity_update_, blending_ratio_,
-                                           phase_, damping_type_, damping_factor_,
-                                           step_);
+                                           phase_, damping_type_,
+                                           damping_factor_, step_);
 
   // Particle stress, strain and volume
   mpm_scheme_->update_particle_stress_strain_volume();

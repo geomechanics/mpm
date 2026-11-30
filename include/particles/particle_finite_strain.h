@@ -92,9 +92,8 @@ class ParticleFiniteStrain : public mpm::Particle<Tdim> {
   //! \param[in] newmark_gamma parameter gamma of Newmark scheme
   //! \param[in] dt parameter dt of Newmark scheme
   //! \param[in] quasi_static Boolean of quasi-static analysis
-  //! \param[in] rayleigh_alpha mass weighting coefficient for Rayleigh damping
-  //! \param[in] rayleigh_beta stiffness weighting coefficient for Rayleigh
-  //! damping
+  //! \param[in] rayleigh_alpha Parameter alpha for Rayleigh damping
+  //! \param[in] rayleigh_beta Parameter beta for Rayleigh damping
   inline bool map_stiffness_matrix_to_cell(double newmark_beta,
                                            double newmark_gamma, double dt,
                                            bool quasi_static,

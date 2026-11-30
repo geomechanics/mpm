@@ -426,9 +426,8 @@ class ParticleBase {
   //! \param[in] newmark_gamma parameter gamma of Newmark scheme
   //! \param[in] dt parameter dt of Newmark scheme
   //! \param[in] quasi_static Boolean of quasi-static analysis
-  //! \param[in] rayleigh_alpha mass weighting coefficient for Rayleigh damping
-  //! \param[in] rayleigh_beta stiffness weighting coefficient for Rayleigh
-  //! damping
+  //! \param[in] rayleigh_alpha Parameter alpha for Rayleigh damping
+  //! \param[in] rayleigh_beta Parameter beta for Rayleigh damping
   virtual inline bool map_stiffness_matrix_to_cell(double newmark_beta,
                                                    double newmark_gamma,
                                                    double dt, bool quasi_static,
@@ -491,9 +490,8 @@ class ParticleBase {
   virtual Eigen::MatrixXd mapping_matrix() const = 0;
 
   //! Map Rayleigh damping force
-  //! \param[in] rayleigh_alpha mass weighting coefficient for Rayleigh damping
-  //! \param[in] rayleigh_beta stiffness weighting coefficient for Rayleigh
-  //! damping
+  //! \param[in] rayleigh_alpha Parameter alpha for Rayleigh damping
+  //! \param[in] rayleigh_beta Parameter beta for Rayleigh damping
   //! \param[in] dt Analysis time step
   virtual void map_rayleigh_damping_force(double rayleigh_alpha,
                                           double rayleigh_beta, double dt) = 0;

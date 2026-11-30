@@ -1759,30 +1759,36 @@ bool mpm::MPMBase<Tdim>::initialise_damping(const Json& damping_props) {
   // Read damping JSON object
   bool status = true;
   try {
-    // Read damping type
+    // Read damping type and associated properties
     std::string type = damping_props.at("type").template get<std::string>();
-    if (type == "Cundall")
+    if (type == "Cundall") {
+      // Assign Cundall damping
       damping_type_ = mpm::Damping::Cundall;
-    else if (type == "Rayleigh") {
+      // Assign damping factor
+      damping_factor_ = damping_props.at("damping_factor").template get<double>;
+    } else if (type == "Rayleigh") {
+      // Assign Rayleigh damping
       damping_type_ = mpm::Damping::Rayleigh;
       rayleigh_damping_ = true;
 
-      // Targeted damping frequencies
+      // Calculate and assign damping parameters
+      // Read targeted damping frequencies
       std::vector<double> frequencies;
       if (damping_props.at("frequencies").is_array()) {
-        frequencies = damping_props.at("frequencies").template get<std::vector<double>>();
+        frequencies =
+            damping_props.at("frequencies").template get<std::vector<double>>();
       } else {
         frequencies.emplace_back(
             damping_props.at("frequencies").template get<double>());
       }
-
       // Get number of frequencies provided
       unsigned l_frequencies = frequencies.size();
 
-      // Targeted damping ratios
+      // Read targeted damping ratios
       std::vector<double> damping_ratios;
       if (damping_props.at("damping_ratios").is_array()) {
-        damping_ratios = damping_props.at("damping_ratios").template get<std::vector<double>>();
+        damping_ratios = damping_props.at("damping_ratios")
+                             .template get<std::vector<double>>();
       } else {
         for (unsigned i = 0; i < l_frequencies; ++i) {
           damping_ratios.emplace_back(
@@ -1792,19 +1798,21 @@ bool mpm::MPMBase<Tdim>::initialise_damping(const Json& damping_props) {
       // Get number of damping_ratios provided
       unsigned l_damping_ratios = damping_ratios.size();
 
-      // Compute Rayleigh damping coefficients
+      // Compute and assign Rayleigh damping coefficients
       if ((l_frequencies == l_damping_ratios) && (l_frequencies == 1)) {
         // For single pair, assume central frequency --> d(\xi)/d(\omega)=0
-        rayleigh_alpha_ = damping_ratios.at(0) * (2.0 * M_PI * frequencies.at(0));
-        rayleigh_beta_ = damping_ratios.at(0) / (2.0 * M_PI * frequencies.at(0));
+        rayleigh_alpha_ =
+            damping_ratios.at(0) * (2.0 * M_PI * frequencies.at(0));
+        rayleigh_beta_ =
+            damping_ratios.at(0) / (2.0 * M_PI * frequencies.at(0));
       } else if ((l_frequencies == l_damping_ratios) && (l_frequencies == 2)) {
         // For double pair
-        rayleigh_alpha_ =
-            2.0 * M_PI *
-            (damping_ratios.at(0) * frequencies.at(1) -
-             damping_ratios.at(1) * frequencies.at(0)) *
-            (2.0 * frequencies.at(0) * frequencies.at(1)) /
-            (frequencies.at(1) * frequencies.at(1) - frequencies.at(0) * frequencies.at(0));
+        rayleigh_alpha_ = 2.0 * M_PI *
+                          (damping_ratios.at(0) * frequencies.at(1) -
+                           damping_ratios.at(1) * frequencies.at(0)) *
+                          (2.0 * frequencies.at(0) * frequencies.at(1)) /
+                          (frequencies.at(1) * frequencies.at(1) -
+                           frequencies.at(0) * frequencies.at(0));
         rayleigh_beta_ = 2.0 *
                          (damping_ratios.at(1) * frequencies.at(1) -
                           damping_ratios.at(0) * frequencies.at(0)) /
@@ -1812,7 +1820,7 @@ bool mpm::MPMBase<Tdim>::initialise_damping(const Json& damping_props) {
                           (frequencies.at(1) * frequencies.at(1) -
                            frequencies.at(0) * frequencies.at(0)));
       } else if (l_frequencies > 2) {
-        // No best fit operation yet implemented
+        // No direct solution for above two pairs.
         throw std::runtime_error(
             "Rayleigh damping: reduce the number of frequencies provided to 2 "
             "or below.");
@@ -1826,10 +1834,12 @@ bool mpm::MPMBase<Tdim>::initialise_damping(const Json& damping_props) {
       // Check that damping ratios are non-negative
       if ((rayleigh_alpha_ < 0) || (rayleigh_beta_ < 0))
         std::runtime_error(
-            "Rayleigh damping: provided input leads to negative damping "
-            "coefficients.");
+            "Rayleigh damping: provided input parameters lead to negative "
+            "damping coefficients.");
     } else {
-      throw std::runtime_error("Damping type is not properly specified");
+      throw std::runtime_error(
+          "Damping type is not properly specified. Either 'Cundall' or "
+          "'Rayleigh' is available.");
     }
   } catch (std::exception& exception) {
     console_->warn("#{}: Damping parameters are not properly specified; {}",

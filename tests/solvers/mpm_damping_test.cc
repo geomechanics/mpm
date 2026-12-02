@@ -119,7 +119,7 @@ TEST_CASE("MPM damping initialisation is checked", "[MPM][2D][damping]") {
           // More damping ratios than frequencies
           {{"type", "Rayleigh"},
            {"frequencies", {1.0}},
-           {"damping_ratios", {0.05, 0.1}}}
+           {"damping_ratios", {0.05, 0.1}}},
           // Negative alpha
           {{"type", "Rayleigh"},
            {"frequencies", {1.0, 2.0}},

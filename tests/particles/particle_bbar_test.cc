@@ -1,6 +1,5 @@
-#include <limits>
-#include <iostream>
 #include "catch.hpp"
+#include <limits>
 
 #include "cell.h"
 #include "element.h"
@@ -288,7 +287,7 @@ TEST_CASE("ParticleBbar is checked for 2D case", "[particle][2D][Bbar]") {
     // Check stress
     for (unsigned i = 0; i < stress.rows(); ++i)
       REQUIRE(particle->stress()(i) == Approx(stress(i)).epsilon(Tolerance));
-    
+
     // Check Rayleigh damping force
     double rayleigh_alpha = 1.0;
     double rayleigh_beta = 0.01;

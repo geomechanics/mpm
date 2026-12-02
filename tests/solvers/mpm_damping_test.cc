@@ -94,11 +94,11 @@ TEST_CASE("MPM damping initialisation is checked", "[MPM][2D][damping]") {
           {{"type", "Rayleigh"},
            {"frequencies", {0.0}},
            {"damping_ratios", {0.05}}},
-          // Double frequencies input
+          // Type double frequencies input
           {{"type", "Rayleigh"},
            {"frequencies", 3.0},
            {"damping_ratios", {0.05}}},
-          // Double damping_ratios input
+          // Type double damping_ratios input
           {{"type", "Rayleigh"},
            {"frequencies", {3.0}},
            {"damping_ratios", 0.05}},
@@ -111,11 +111,15 @@ TEST_CASE("MPM damping initialisation is checked", "[MPM][2D][damping]") {
           // Repeated frequencies
           {{"type", "Rayleigh"},
            {"frequencies", {3.0, 3.0}},
-           {"damping_ratios", {0.05, 0.05}}},
+           {"damping_ratios", {0.05, 0.1}}},
           // More than two frequencies
           {{"type", "Rayleigh"},
            {"frequencies", {1.0, 2.0, 3.0}},
            {"damping_ratios", {0.05, 0.05, 0.05}}},
+          // More damping ratios than frequencies
+          {{"type", "Rayleigh"},
+           {"frequencies", {1.0}},
+           {"damping_ratios", {0.05, 0.1}}}
           // Negative alpha
           {{"type", "Rayleigh"},
            {"frequencies", {1.0, 2.0}},

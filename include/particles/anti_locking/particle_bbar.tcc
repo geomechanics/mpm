@@ -185,7 +185,7 @@ inline void mpm::ParticleBbar<1>::map_rayleigh_damping_force(
 
     force *= -1. * this->volume_;
 
-    nodes_[i]->update_internal_force(true, mpm::ParticlePhase::Solid, force);
+    nodes_[i]->update_external_force(true, mpm::ParticlePhase::Solid, force);
   }
 }
 
@@ -229,7 +229,7 @@ inline void mpm::ParticleBbar<2>::map_rayleigh_damping_force(
 
     force *= -1. * this->volume_;
 
-    nodes_[i]->update_internal_force(true, mpm::ParticlePhase::Solid, force);
+    nodes_[i]->update_external_force(true, mpm::ParticlePhase::Solid, force);
   }
 }
 
@@ -282,7 +282,7 @@ inline void mpm::ParticleBbar<3>::map_rayleigh_damping_force(
 
     force *= -1. * this->volume_;
 
-    nodes_[i]->update_internal_force(true, mpm::ParticlePhase::Solid, force);
+    nodes_[i]->update_external_force(true, mpm::ParticlePhase::Solid, force);
   }
 }
 

@@ -227,24 +227,5 @@ Eigen::Matrix<double, 6, 6>
   // [ADDED] Complete spatial material tangent
   const Eigen::Matrix<double, 6, 6> const_tangent =
       stretching_tangent + stress_correction;
-
-//   const double modified_mu =
-//       (mu_ - lambda_ * std::log(updated_jacobian)) / updated_jacobian;
-//   const double modified_lambda = lambda_ / updated_jacobian;
-
-//   const double a1 = modified_lambda + 2. * modified_mu;
-//   const double a2 = modified_lambda;
-
-//   Matrix6x6 const_tangent = Matrix6x6::Zero();
-//   // clang-format off
-//   // compute elasticityTensor
-//   const_tangent(0,0)=a1;    const_tangent(0,1)=a2;    const_tangent(0,2)=a2;
-//   const_tangent(1,0)=a2;    const_tangent(1,1)=a1;    const_tangent(1,2)=a2;
-//   const_tangent(2,0)=a2;    const_tangent(2,1)=a2;    const_tangent(2,2)=a1;
-//   const_tangent(3,3)=modified_mu;
-//   const_tangent(4,4)=modified_mu;
-//   const_tangent(5,5)=modified_mu;
-//   // clang-format on
-
   return const_tangent;
 }

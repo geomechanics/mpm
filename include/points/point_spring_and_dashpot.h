@@ -40,7 +40,7 @@ class PointSpringAndDashpot : public PointDirichletDirect<Tdim> {
   PointSpringAndDashpot(Index id, const VectorDim& coord, bool status);
 
   //! Destructor
-  ~PointSpringAndDashpot() override {};
+  ~PointSpringAndDashpot() override{};
 
   //! Delete copy constructor
   PointSpringAndDashpot(const PointSpringAndDashpot<Tdim>&) = delete;
@@ -134,13 +134,13 @@ class PointSpringAndDashpot : public PointDirichletDirect<Tdim> {
   double penalty_factor_{0.0};
   //! Normal viscous dashpot damping factor
   double damping_factor_{0.0};
-  //! Coulomb friction coefficient 
+  //! Coulomb friction coefficient
   double friction_mu_{0.0};
   //! Velocity threshold for smoothed Coulomb friction
   double microslip_{0.0};
   //! Current normal gap (g)
   double gap_{0.0};
-  //! Accumulated tangential slip magnitude 
+  //! Accumulated tangential slip magnitude
   double slip_displacement_{0.0};
   //! Accumulated vector gap for bilateral (non-contact) mode
   VectorDim gap_vector_;
@@ -150,8 +150,11 @@ class PointSpringAndDashpot : public PointDirichletDirect<Tdim> {
   double dt_{0.0};
   //! Per-step contact candidate (lowest surface above this point)
   bool candidate_valid_{false};
+  Index candidate_pid_{0};
   double candidate_gap_{0.0};
   VectorDim candidate_velocity_;
+  //! Per-particle hysteretic release gap memory (pid -> gap at t_c^ve release)
+  std::map<Index, double> release_gap_;
   //! Logger
   std::unique_ptr<spdlog::logger> console_;
 

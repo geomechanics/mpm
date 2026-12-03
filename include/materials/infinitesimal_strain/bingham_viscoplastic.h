@@ -34,7 +34,7 @@ class BinghamViscoPlastic : public InfinitesimalElastoPlastic<Tdim> {
   BinghamViscoPlastic(unsigned id, const Json& material_properties);
 
   //! Destructor
-  ~BinghamViscoPlastic() override{};
+  ~BinghamViscoPlastic() override {};
 
   //! Delete copy constructor
   BinghamViscoPlastic(const BinghamViscoPlastic&) = delete;
@@ -86,14 +86,17 @@ class BinghamViscoPlastic : public InfinitesimalElastoPlastic<Tdim> {
   //! \param[in] particle Constant point to particle base
   //! \param[in] state_vars History-dependent state variables
   //! \param[in] dt Time step increment
+  //! \param[in] lin_v Scheme dependent kinematic linearization parameter -
+  //! velocity
+  //! \param[in] lin_a Scheme dependent kinematic linearization parameter -
+  //! acceleration
   //! \param[in] hardening Boolean to consider hardening, default=true. If
   //! perfect-plastic tensor is needed pass false
   //! \retval dmatrix Constitutive relations mattrix
-  Matrix6x6 compute_elasto_plastic_tensor(const Vector6d& stress,
-                                          const Vector6d& dstrain,
-                                          const ParticleBase<Tdim>* ptr,
-                                          mpm::dense_map* state_vars, double dt,
-                                          bool hardening = true) override;
+  Matrix6x6 compute_elasto_plastic_tensor(
+      const Vector6d& stress, const Vector6d& dstrain,
+      const ParticleBase<Tdim>* ptr, mpm::dense_map* state_vars, double dt,
+      double lin_v = 0.0, double lin_a = 0.0, bool hardening = true) override;
 
   //! Inline ternary function to check negative or zero numbers
   inline double check_low(double val) {
@@ -121,17 +124,6 @@ class BinghamViscoPlastic : public InfinitesimalElastoPlastic<Tdim> {
   double athix_{std::numeric_limits<double>::max()};
   //! Thixotropy deflocculation rate
   double alpha_{std::numeric_limits<double>::max()};
-
-  //! Return mapping parameters
-  //! Absolute tolerance
-  double abs_tol_{1.e-10};
-  //! Relative tolerance
-  double rel_tol_{1.e-8};
-  //! Maximum number of iterations
-  unsigned max_iter_{15};
-
-  //! Discrete tolerance
-  double tolerance_{1.0e-15};
 
   //! Failure state map
   std::map<int, mpm::bingham_viscoplastic::FailureState> yield_type_ = {

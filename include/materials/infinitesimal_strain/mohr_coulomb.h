@@ -13,7 +13,7 @@ namespace mpm {
 
 namespace mohrcoulomb {
 //! Failure state
-enum FailureState { Elastic = 0, Shear = 1, Tensile = 2 };
+enum FailureState { Elastic = 0, Shear = 1, Tensile = 2, Separated = 3 };
 }  // namespace mohrcoulomb
 
 //! MohrCoulomb class
@@ -33,7 +33,7 @@ class MohrCoulomb : public InfinitesimalElastoPlastic<Tdim> {
   MohrCoulomb(unsigned id, const Json& material_properties);
 
   //! Destructor
-  ~MohrCoulomb() override{};
+  ~MohrCoulomb() override {};
 
   //! Delete copy constructor
   MohrCoulomb(const MohrCoulomb&) = delete;
@@ -111,14 +111,17 @@ class MohrCoulomb : public InfinitesimalElastoPlastic<Tdim> {
   //! \param[in] particle Constant point to particle base
   //! \param[in] state_vars History-dependent state variables
   //! \param[in] dt Time step increment
+  //! \param[in] lin_v Scheme dependent kinematic linearization parameter -
+  //! velocity
+  //! \param[in] lin_a Scheme dependent kinematic linearization parameter -
+  //! acceleration
   //! \param[in] hardening Boolean to consider hardening, default=true. If
   //! perfect-plastic tensor is needed pass false
   //! \retval dmatrix Constitutive relations mattrix
-  Matrix6x6 compute_elasto_plastic_tensor(const Vector6d& stress,
-                                          const Vector6d& dstrain,
-                                          const ParticleBase<Tdim>* ptr,
-                                          mpm::dense_map* state_vars, double dt,
-                                          bool hardening = true) override;
+  Matrix6x6 compute_elasto_plastic_tensor(
+      const Vector6d& stress, const Vector6d& dstrain,
+      const ParticleBase<Tdim>* ptr, mpm::dense_map* state_vars, double dt,
+      double lin_v = 0.0, double lin_a = 0.0, bool hardening = true) override;
 
   //! Inline ternary function to check negative or zero numbers
   inline double check_low(double val) {
@@ -127,6 +130,11 @@ class MohrCoulomb : public InfinitesimalElastoPlastic<Tdim> {
 
   //! Density
   double density_{std::numeric_limits<double>::max()};
+  //! Grain density
+  double grain_density_{std::numeric_limits<double>::max()};
+  //! Minimum packing fraction
+  double minimum_packing_fraction_{0.0};
+
   //! Youngs modulus
   double youngs_modulus_{std::numeric_limits<double>::max()};
   //! Bulk modulus
@@ -159,7 +167,8 @@ class MohrCoulomb : public InfinitesimalElastoPlastic<Tdim> {
   std::map<int, mpm::mohrcoulomb::FailureState> yield_type_ = {
       {0, mpm::mohrcoulomb::FailureState::Elastic},
       {1, mpm::mohrcoulomb::FailureState::Shear},
-      {2, mpm::mohrcoulomb::FailureState::Tensile}};
+      {2, mpm::mohrcoulomb::FailureState::Tensile},
+      {3, mpm::mohrcoulomb::FailureState::Separated}};
 };  // MohrCoulomb class
 }  // namespace mpm
 

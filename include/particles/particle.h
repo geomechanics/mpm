@@ -39,7 +39,7 @@ class Particle : public ParticleBase<Tdim> {
   Particle(Index id, const VectorDim& coord, bool status);
 
   //! Destructor
-  ~Particle() override{};
+  ~Particle() override {};
 
   //! Delete copy constructor
   Particle(const Particle<Tdim>&) = delete;
@@ -175,9 +175,23 @@ class Particle : public ParticleBase<Tdim> {
     return strain_rate_;
   };
 
-  //! Return dvolumetric strain of centroid
-  //! \retval dvolumetric strain at centroid
+  //! Assign strain rate of the particle
+  inline void assign_strain_rate(
+      const Eigen::Matrix<double, 6, 1>& sr) override {
+    strain_rate_ = sr;
+  }
+
+  //! Assign dvolumetric strain
+  void assign_dvolumetric_strain(double dvol_strain) noexcept override {
+    dvolumetric_strain_ = dvol_strain;
+  }
+
+  //! Return dvolumetric strain
+  //! \retval dvolumetric strain
   double dvolumetric_strain() const override { return dvolumetric_strain_; }
+
+  //! Return dn_dx
+  Eigen::MatrixXd dn_dx() const override { return dn_dx_; }
 
   //! Assign deformation gradient increment
   void assign_deformation_gradient_increment(
@@ -215,7 +229,7 @@ class Particle : public ParticleBase<Tdim> {
   void update_deformation_gradient() noexcept override;
 
   //! Initial stress
-  //! \param[in] stress Initial sress
+  //! \param[in] stress Initial stress
   void initial_stress(const Eigen::Matrix<double, 6, 1>& stress) override {
     this->stress_ = stress;
     this->previous_stress_ = stress;
@@ -231,6 +245,15 @@ class Particle : public ParticleBase<Tdim> {
   //! Map body force
   //! \param[in] pgravity Gravity of a particle
   void map_body_force(const VectorDim& pgravity) noexcept override;
+
+  //! Map rotation forces (centrifugal and coriolis)
+  //! \param[in] rotation_origin Origin of rotation
+  //! \param[in] rotation_omega Angular velocity of centrifuge
+  //! \param[in] rotation_clockwise Boolean of rotation direction (clockwise or
+  //! anticlockwise)
+  void map_rotation_force(const VectorDim& rotation_origin,
+                          double rotation_omega,
+                          bool rotation_clockwise) noexcept override;
 
   //! Map internal force
   inline void map_internal_force() noexcept override;
@@ -443,7 +466,12 @@ class Particle : public ParticleBase<Tdim> {
   //! Compute stress using implicit updating scheme
   //! \ingroup Implicit
   //! \param[in] dt Analysis time step
-  void compute_stress_newmark(double dt) noexcept override;
+  //! \param[in] lin_v Scheme dependent kinematic linearization parameter -
+  //! velocity
+  //! \param[in] lin_a Scheme dependent kinematic linearization parameter -
+  //! acceleration
+  void compute_stress_newmark(double dt, double lin_v = 0.0,
+                              double lin_a = 0.0) noexcept override;
 
   //! Return stress at the previous time step of the particle
   //! \ingroup Implicit
@@ -465,8 +493,16 @@ class Particle : public ParticleBase<Tdim> {
   //! each time step
   //! \ingroup Implicit
   //! \param[in] dt Analysis time step
-  void initialise_constitutive_law(double dt) noexcept override;
+  //! \param[in] lin_v Scheme dependent kinematic linearization parameter -
+  //! velocity
+  //! \param[in] lin_a Scheme dependent kinematic linearization parameter -
+  //! acceleration
+  void initialise_constitutive_law(double dt, double lin_v = 0.0,
+                                   double lin_a = 0.0) noexcept override;
   /**@}*/
+
+  //! Return dn_dx_centroid
+  Eigen::MatrixXd dn_dx_centroid() const override { return dn_dx_centroid_; }
 
  protected:
   //! Initialise particle material container
@@ -593,7 +629,6 @@ class Particle : public ParticleBase<Tdim> {
   //! \ingroup AdvancedMapping
   //! \param[in] dt time increment
   inline double compute_asflip_beta(double dt) noexcept;
-
   /**@}*/
 
   //! particle id

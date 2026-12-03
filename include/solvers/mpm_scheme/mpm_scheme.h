@@ -21,7 +21,7 @@ class MPMScheme {
   MPMScheme(const std::shared_ptr<mpm::Mesh<Tdim>>& mesh, double dt);
 
   //! Intialize
-  virtual inline void initialise();
+  virtual inline void initialise(bool bbar_patch_average = false);
 
   //! Compute nodal kinematics - map mass and momentum to nodes
   //! \param[in] velocity_update Method to update nodal velocity
@@ -57,9 +57,15 @@ class MPMScheme {
   //! \param[in] step Number of step in solver
   //! \param[in] concentrated_nodal_forces Boolean for if a concentrated force
   //! is applied or not
+  //! \param[in] rotation_forces Boolean to apply rotation forces
+  //! \param[in] rotation_origin Origin of rotation
+  //! \param[in] rotation_omega Angular velocity
+  //! \param[in] rotation_clockwise Direction of rotation
   virtual inline void compute_forces(
       const Eigen::Matrix<double, Tdim, 1>& gravity, unsigned phase,
-      unsigned step, bool concentrated_nodal_forces);
+      unsigned step, bool concentrated_nodal_forces, bool rotation_forces,
+      const Eigen::Matrix<double, Tdim, 1>& rotation_origin,
+      double rotation_omega, bool rotation_clockwise);
 
   //! Assign relevant properties for absorbing boundary
   virtual inline void absorbing_boundary_properties();
@@ -111,12 +117,8 @@ class MPMScheme {
 
   //! Update nodal kinematics by Newmark scheme
   //! \ingroup Implicit
-  //! \param[in] newmark_beta Parameter beta of Newmark scheme
-  //! \param[in] newmark_gamma Parameter gamma of Newmark scheme
   //! \param[in] phase Phase to smooth pressure
-  virtual inline void update_nodal_kinematics_newmark(unsigned phase,
-                                                      double newmark_beta,
-                                                      double newmark_gamma) {
+  virtual inline void update_nodal_kinematics_newmark(unsigned phase) {
     throw std::runtime_error(
         "Calling the base class function (update_nodal_kinematics_newmark) in "
         "MPMScheme:: illegal operation!");

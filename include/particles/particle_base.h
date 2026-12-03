@@ -60,7 +60,7 @@ class ParticleBase {
   ParticleBase(Index id, const VectorDim& coord, bool status);
 
   //! Destructor
-  virtual ~ParticleBase(){};
+  virtual ~ParticleBase() {};
 
   //! Delete copy constructor
   ParticleBase(const ParticleBase<Tdim>&) = delete;
@@ -85,6 +85,10 @@ class ParticleBase {
   //! Return particle data as POD
   //! \retval particle POD of the particle
   virtual std::shared_ptr<void> pod() const = 0;
+
+  //! Assign strain rate of the particle
+  virtual inline void assign_strain_rate(
+      const Eigen::Matrix<double, 6, 1>& sr) = 0;
 
   //! Return id of the particleBase
   Index id() const { return id_; }
@@ -239,8 +243,14 @@ class ParticleBase {
   //! Strain rate
   virtual Eigen::Matrix<double, 6, 1> strain_rate() const = 0;
 
+  //! Assign dvolumetric strain
+  virtual void assign_dvolumetric_strain(double dvol_strain) noexcept = 0;
+
   //! dvolumetric strain
   virtual double dvolumetric_strain() const = 0;
+
+  //! Return dn_dx
+  virtual Eigen::MatrixXd dn_dx() const = 0;
 
   //! Assign deformation gradient increment
   virtual void assign_deformation_gradient_increment(
@@ -281,6 +291,11 @@ class ParticleBase {
 
   //! Map body force
   virtual void map_body_force(const VectorDim& pgravity) noexcept = 0;
+
+  //! Map rotation forces (centrifugal and coriolis)
+  virtual void map_rotation_force(const VectorDim& rotation_origin,
+                                  double rotation_omega,
+                                  bool rotation_clockwise) noexcept = 0;
 
   //! Map internal force
   virtual void map_internal_force() noexcept = 0;
@@ -422,7 +437,12 @@ class ParticleBase {
   //! Compute stress using implicit updating scheme
   //! \ingroup Implicit
   //! \param[in] dt Analysis time step
-  virtual void compute_stress_newmark(double dt) = 0;
+  //! \param[in] lin_v Scheme dependent kinematic linearization parameter -
+  //! velocity
+  //! \param[in] lin_a Scheme dependent kinematic linearization parameter -
+  //! acceleration
+  virtual void compute_stress_newmark(double dt, double lin_v = 0.0,
+                                      double lin_a = 0.0) = 0;
 
   //! Return previous stress
   virtual Eigen::Matrix<double, 6, 1> previous_stress() const = 0;
@@ -447,11 +467,27 @@ class ParticleBase {
   //! each time step
   //! \ingroup Implicit
   //! \param[in] dt Analysis time step
-  virtual void initialise_constitutive_law(double dt) noexcept = 0;
+  //! \param[in] lin_v Scheme dependent kinematic linearization parameter -
+  //! velocity
+  //! \param[in] lin_a Scheme dependent kinematic linearization parameter -
+  //! acceleration
+  virtual void initialise_constitutive_law(double dt, double lin_v = 0.0,
+                                           double lin_a = 0.0) noexcept = 0;
 
   //! Return mapping matrix
   //! \ingroup AdvancedMapping
   virtual Eigen::MatrixXd mapping_matrix() const = 0;
+
+  //! Return dn_dx_centroid
+  virtual Eigen::MatrixXd dn_dx_centroid() const = 0;
+
+  //! Assign computed averge B matrix as centroid of gradient
+  //! \param[in] avg_B_matrix Computed cell average B matrix
+  virtual void assign_dn_dx_centroid(const Eigen::MatrixXd& avg_B_matrix) {
+    throw std::runtime_error(
+        "Calling the base class function (assign_dn_dx_centroid) in "
+        "ParticleBase:: illegal operation!");
+  }
 
   //! Navier-Stokes functions----------------------------------
   //! Assigning beta parameter to particle

@@ -1,4 +1,4 @@
-version: 2.0
+version: 2.1
 jobs:
   gcc_unit:
     docker:
@@ -78,7 +78,9 @@ jobs:
       - run:
           name: clang-format
           command: |
-            python3 ./clang-tools/run-clang-format.py -r include/* src/* tests/*
+            pip3 install --user clang-format==18.1.8
+            export PATH=$HOME/.local/bin:$PATH
+            python3 ./clang-tools/run-clang-format.py --clang-format-executable clang-format -r include/* src/* tests/*
 
   codecov_unit:
     docker:
@@ -97,7 +99,7 @@ jobs:
             export PETSC_ARCH=arch-linux2-c-opt
             export PETSC_DIR=/home/cbgeo/petsc/
             cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=mpicxx -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DENABLE_COVERAGE=On -DKAHIP_ROOT=/home/cbgeo/KaHIP/ -DPARTIO_ROOT=/home/cbgeo/partio/ ..
-            make mpmtest_coverage_unit -j4
+            make mpmtest_coverage_unit -j2
             ./mpmtest_coverage_unit
             mpirun -n 4 ./mpmtest_coverage_unit [mpi]
             lcov --directory . --capture --output-file coverage_unit.info

@@ -191,8 +191,13 @@ TEST_CASE("Stress update is checked for USF, USL and MUSL",
     REQUIRE_NOTHROW(mpm_scheme->precompute_stress_strain(phase, true));
 
     // Compute forces
-    REQUIRE_NOTHROW(mpm_scheme->compute_forces(gravity, phase, step, false));
-    REQUIRE_NOTHROW(mpm_scheme->compute_forces(gravity, phase, step, true));
+    REQUIRE_NOTHROW(mpm_scheme->compute_forces(
+        gravity, phase, step, false, false,
+        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false));
+
+    REQUIRE_NOTHROW(mpm_scheme->compute_forces(
+        gravity, phase, step, true, false,
+        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false));
 
     // Particle kinematics
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
@@ -233,8 +238,13 @@ TEST_CASE("Stress update is checked for USF, USL and MUSL",
     REQUIRE_NOTHROW(mpm_scheme->precompute_stress_strain(phase, true));
 
     // Compute forces
-    REQUIRE_NOTHROW(mpm_scheme->compute_forces(gravity, phase, step, false));
-    REQUIRE_NOTHROW(mpm_scheme->compute_forces(gravity, phase, step, true));
+    REQUIRE_NOTHROW(mpm_scheme->compute_forces(
+        gravity, phase, step, false, false,
+        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false));
+
+    REQUIRE_NOTHROW(mpm_scheme->compute_forces(
+        gravity, phase, step, true, false,
+        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false));
 
     // Particle kinematics
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
@@ -275,8 +285,13 @@ TEST_CASE("Stress update is checked for USF, USL and MUSL",
     REQUIRE_NOTHROW(mpm_scheme->precompute_stress_strain(phase, true));
 
     // Compute forces
-    REQUIRE_NOTHROW(mpm_scheme->compute_forces(gravity, phase, step, false));
-    REQUIRE_NOTHROW(mpm_scheme->compute_forces(gravity, phase, step, true));
+    REQUIRE_NOTHROW(mpm_scheme->compute_forces(
+        gravity, phase, step, false, false,
+        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false));
+
+    REQUIRE_NOTHROW(mpm_scheme->compute_forces(
+        gravity, phase, step, true, false,
+        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false));
 
     // Particle kinematics
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
@@ -297,12 +312,13 @@ TEST_CASE("Stress update is checked for USF, USL and MUSL",
     REQUIRE_NOTHROW(mpm_scheme->locate_particles(false));
 
     // Illegal Operation
-    REQUIRE_THROWS(mpm_scheme->update_nodal_kinematics_newmark(0, 0, 0));
+    REQUIRE_THROWS(mpm_scheme->update_nodal_kinematics_newmark(0));
     REQUIRE_THROWS(mpm_scheme->update_particle_stress_strain_volume());
   }
 
   SECTION("Check Newmark") {
-    auto mpm_scheme = std::make_shared<mpm::MPMSchemeNewmark<Dim>>(mesh, 0.01);
+    auto mpm_scheme =
+        std::make_shared<mpm::MPMSchemeNewmark<Dim>>(mesh, 0.01, 0.25, 0.5);
     // Phase
     unsigned phase = 0;
     // Step
@@ -341,7 +357,7 @@ TEST_CASE("Stress update is checked for USF, USL and MUSL",
     REQUIRE_NOTHROW(mpm_scheme->locate_particles(false));
 
     // Specific Operation
-    REQUIRE_NOTHROW(mpm_scheme->update_nodal_kinematics_newmark(0, 0.25, 0.5));
+    REQUIRE_NOTHROW(mpm_scheme->update_nodal_kinematics_newmark(0));
     REQUIRE_NOTHROW(mpm_scheme->update_particle_stress_strain_volume());
   }
 }

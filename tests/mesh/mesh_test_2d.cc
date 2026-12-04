@@ -1156,6 +1156,12 @@ TEST_CASE("Mesh is checked for 2D case", "[mesh][2D]") {
                   8, Eigen::Matrix<double, Dim, 1>::Constant(0.8)));
               REQUIRE(mesh->assign_particles_velocities(particles_velocities) ==
                       false);
+
+              // Mesh without initialized particles
+              unsigned id = 1;
+              auto mesh_fail = std::make_shared<mpm::Mesh<Dim>>(id);
+              REQUIRE(mesh_fail->assign_particles_velocities(
+                          particles_velocities) == false);
             }
 
             // Test assign initial particles accelerations
@@ -1191,6 +1197,12 @@ TEST_CASE("Mesh is checked for 2D case", "[mesh][2D]") {
               particles_accelerations.emplace_back(std::make_tuple(
                   8, Eigen::Matrix<double, Dim, 1>::Constant(0.8)));
               REQUIRE(mesh->assign_particles_accelerations(
+                          particles_accelerations) == false);
+
+              // Mesh without initialized particles
+              unsigned id = 1;
+              auto mesh_fail = std::make_shared<mpm::Mesh<Dim>>(id);
+              REQUIRE(mesh_fail->assign_particles_accelerations(
                           particles_accelerations) == false);
             }
 

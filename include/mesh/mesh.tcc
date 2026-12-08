@@ -1441,11 +1441,7 @@ bool mpm::Mesh<Tdim>::create_nodal_velocity_constraint(
   try {
     if (set_id == -1 || node_sets_.find(set_id) != node_sets_.end()) {
       // Create a nodal velocity constraint
-      if (constraint->dir() < Tdim)
-        nodal_velocity_constraints_.emplace_back(constraint);
-      else
-        throw std::runtime_error(
-            "Invalid direction of nodal velocity constraint");
+      nodal_velocity_constraints_.emplace_back(constraint);
     } else
       throw std::runtime_error(
           "No node set found to assign nodal velocity constraint");
@@ -1462,7 +1458,7 @@ template <unsigned Tdim>
 void mpm::Mesh<Tdim>::update_nodal_velocity_constraints(double current_time) {
   // Iterate over all nodal velocity constraints
   for (const auto& nvelocity : nodal_velocity_constraints_) {
-    // If set id is -1, use all particles
+    // If set id is -1, use all nodes
     int set_id = nvelocity->setid();
     unsigned dir = nvelocity->dir();
     double velocity = nvelocity->velocity(current_time);

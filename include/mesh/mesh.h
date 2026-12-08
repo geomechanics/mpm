@@ -347,7 +347,7 @@ class Mesh {
 
   //! Create nodal velocity constraints
   //! \param[in] setid Node set id
-  //! \param[in] constraint Acceleration constraint
+  //! \param[in] constraint Velocity constraint
   bool create_nodal_velocity_constraint(
       int set_id, const std::shared_ptr<mpm::VelocityConstraint>& constraint);
 

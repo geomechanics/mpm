@@ -371,7 +371,7 @@ bool mpm::Node<Tdim, Tdof, Tnphases>::update_velocity_constraint(
     unsigned dir, double velocity) {
   bool status = true;
   try {
-    // Check if an velocity constraint was assigned to dir
+    // Check if a velocity constraint was assigned to dir
     if (velocity_constraints_.find(dir) != velocity_constraints_.end())
       velocity_constraints_.find(dir)->second = velocity;
     else

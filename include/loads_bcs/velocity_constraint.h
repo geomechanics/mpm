@@ -1,6 +1,10 @@
 #ifndef MPM_VELOCITY_CONSTRAINT_H_
 #define MPM_VELOCITY_CONSTRAINT_H_
 
+#include <memory>
+
+#include "function_base.h"
+
 namespace mpm {
 
 //! VelocityConstraint class to store velocity constraint on a set

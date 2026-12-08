@@ -1260,16 +1260,17 @@ TEST_CASE("Mesh is checked for 3D case", "[mesh][3D]") {
               int set_id = 0;
               int dir = 0;
               double constraint = 10.5;
+              std::shared_ptr<mpm::FunctionBase> vfunction = nullptr;
               // Add velocity constraint to mesh
               auto velocity_constraint =
-                  std::make_shared<mpm::VelocityConstraint>(set_id, dir,
-                                                            constraint);
+                  std::make_shared<mpm::VelocityConstraint>(set_id, vfunction,
+                                                            dir, constraint);
               REQUIRE(mesh->create_particle_velocity_constraint(
                           set_id, velocity_constraint) == true);
 
               // Add velocity constraint to all nodes in mesh
               velocity_constraint = std::make_shared<mpm::VelocityConstraint>(
-                  -1, dir, constraint);
+                  -1, vfunction, dir, constraint);
               REQUIRE(mesh->create_particle_velocity_constraint(
                           set_id, velocity_constraint) == true);
 
@@ -1277,11 +1278,12 @@ TEST_CASE("Mesh is checked for 3D case", "[mesh][3D]") {
               dir = 3;
               // Add velocity constraint to mesh
               velocity_constraint = std::make_shared<mpm::VelocityConstraint>(
-                  set_id, dir, constraint);
+                  set_id, vfunction, dir, constraint);
               REQUIRE(mesh->create_particle_velocity_constraint(
                           set_id, velocity_constraint) == false);
 
-              mesh->apply_particle_velocity_constraints();
+              double current_time = 0.0;
+              mesh->apply_particle_velocity_constraints(current_time);
             }
           }
         }
@@ -1413,9 +1415,10 @@ TEST_CASE("Mesh is checked for 3D case", "[mesh][3D]") {
           int set_id = 0;
           int dir = 0;
           double constraint = 10.5;
+          std::shared_ptr<mpm::FunctionBase> vfunction = nullptr;
           // Add velocity constraint to mesh
           auto velocity_constraint = std::make_shared<mpm::VelocityConstraint>(
-              set_id, dir, constraint);
+              set_id, vfunction, dir, constraint);
           REQUIRE(constraints->assign_nodal_velocity_constraint(
                       set_id, velocity_constraint) == true);
 
@@ -1424,13 +1427,13 @@ TEST_CASE("Mesh is checked for 3D case", "[mesh][3D]") {
           constraint = -12.5;
           // Add velocity constraint to mesh
           velocity_constraint = std::make_shared<mpm::VelocityConstraint>(
-              set_id, dir, constraint);
+              set_id, vfunction, dir, constraint);
           REQUIRE(constraints->assign_nodal_velocity_constraint(
                       set_id, velocity_constraint) == true);
 
           // Add velocity constraint to all nodes in mesh
-          velocity_constraint =
-              std::make_shared<mpm::VelocityConstraint>(-1, dir, constraint);
+          velocity_constraint = std::make_shared<mpm::VelocityConstraint>(
+              -1, vfunction, dir, constraint);
           REQUIRE(constraints->assign_nodal_velocity_constraint(
                       set_id, velocity_constraint) == true);
 
@@ -1438,7 +1441,7 @@ TEST_CASE("Mesh is checked for 3D case", "[mesh][3D]") {
           dir = 3;
           // Add velocity constraint to mesh
           velocity_constraint = std::make_shared<mpm::VelocityConstraint>(
-              set_id, dir, constraint);
+              set_id, vfunction, dir, constraint);
           REQUIRE(constraints->assign_nodal_velocity_constraint(
                       set_id, velocity_constraint) == false);
         }

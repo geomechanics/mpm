@@ -1,3 +1,7 @@
+#include <limits>
+#include <stdexcept>
+#include <vector>
+
 //! Constructor
 template <unsigned Tdim>
 mpm::MPMImplicit<Tdim>::MPMImplicit(const std::shared_ptr<IO>& io)
@@ -198,6 +202,36 @@ bool mpm::MPMImplicit<Tdim>::solve() {
       throw std::runtime_error("Reinitialisation of matrix failed");
     }
 
+    // In correction mode, nodal kinematics has already assigned prescribed
+    // displacements. Reset them so the first Newton solve applies the full
+    // prescribed displacement exactly once.
+    const bool newton_constraint_mode =
+        analysis_.contains("scheme_settings") &&
+        analysis_["scheme_settings"].value(
+            "newton_displacement_constraints", false);
+    if (newton_constraint_mode) {
+      const unsigned nactive = assembler_->active_dof();
+      Eigen::VectorXd reset = Eigen::VectorXd::Zero(Tdim * nactive);
+      mesh_->iterate_over_nodes_predicate(
+          [&](const auto& node) {
+            for (unsigned dir = 0; dir < Tdim; ++dir) {
+              const double prescribed = node->displacement_constraint(
+                  dir, step_ * dt_);
+              if (prescribed == std::numeric_limits<double>::max()) continue;
+              const Eigen::Index dof = static_cast<Eigen::Index>(
+                  nactive * dir + node->active_id());
+              if (dof < 0 || dof >= reset.size())
+                throw std::runtime_error("Invalid constrained DOF in reset");
+              reset(dof) = -node->displacement(phase_)(dir);
+            }
+          },
+          std::bind(&mpm::NodeBase<Tdim>::status, std::placeholders::_1));
+      mesh_->iterate_over_nodes_predicate(
+          std::bind(&mpm::NodeBase<Tdim>::update_displacement_increment,
+                    std::placeholders::_1, reset, phase_, nactive),
+          std::bind(&mpm::NodeBase<Tdim>::status, std::placeholders::_1));
+    }
+
     // Newton-Raphson iteration
     current_iteration_ = 0;
 
@@ -206,9 +240,11 @@ bool mpm::MPMImplicit<Tdim>::solve() {
 
     // Check convergence of residual
     bool convergence = false;
-    if (nonlinear_)
+    if (nonlinear_ && !newton_constraint_mode)
       convergence = residual_criterion_->check_convergence(
           assembler_->residual_force_rhs_vector(), true);
+    // Correction mode must execute its first solve even if the initial
+    // unconstrained equilibrium residual is zero (displacement loading).
 
     // Iterations
     while (!convergence && current_iteration_ < max_iteration_) {
@@ -405,8 +441,50 @@ bool mpm::MPMImplicit<Tdim>::assemble_system_equation() {
     // Assemble global residual force RHS vector
     assembler_->assemble_residual_force_right();
 
-    // Apply displacement constraints
-    assembler_->apply_displacement_constraints();
+    // Optional Newton-correction treatment for prescribed displacements.
+    // This is solver-local: the shared assembler and nodal update are unchanged.
+    // Enable with analysis.scheme_settings.newton_displacement_constraints=true.
+    const bool newton_displacement_constraints =
+        analysis_.contains("scheme_settings") &&
+        analysis_["scheme_settings"].value(
+            "newton_displacement_constraints", false);
+
+    if (!newton_displacement_constraints) {
+      assembler_->apply_displacement_constraints();
+    } else {
+      auto& stiffness = assembler_->stiffness_matrix();
+      auto& rhs = assembler_->residual_force_rhs_vector();
+      const unsigned nactive = assembler_->active_dof();
+      Eigen::VectorXd correction = Eigen::VectorXd::Zero(rhs.size());
+      std::vector<Eigen::Index> constrained_dofs;
+      const double current_time = this->step_ * this->dt_;
+
+      // Match the assembler's direction-major active-node DOF ordering.
+      mesh_->iterate_over_nodes_predicate(
+          [&](const auto& node) {
+            for (unsigned dir = 0; dir < Tdim; ++dir) {
+              const double prescribed =
+                  node->displacement_constraint(dir, current_time);
+              if (prescribed == std::numeric_limits<double>::max()) continue;
+              const Eigen::Index dof = static_cast<Eigen::Index>(
+                  nactive * dir + node->active_id());
+              if (dof < 0 || dof >= rhs.size())
+                throw std::runtime_error("Invalid constrained displacement DOF");
+              correction(dof) = prescribed - node->displacement(phase_)(dir);
+              constrained_dofs.push_back(dof);
+            }
+          },
+          std::bind(&mpm::NodeBase<Tdim>::status, std::placeholders::_1));
+
+      // Eliminate the constrained correction from free equations first.
+      rhs -= stiffness * correction;
+      for (const auto dof : constrained_dofs) {
+        rhs(dof) = correction(dof);
+        stiffness.row(dof) *= 0.0;
+        stiffness.col(dof) *= 0.0;
+        stiffness.coeffRef(dof, dof) = 1.0;
+      }
+    }
 
     // Assign rank global mapper to solver and convergence criteria (only
     // necessary at the initial iteration)

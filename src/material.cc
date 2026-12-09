@@ -2,6 +2,7 @@
 #include "bingham.h"
 #include "bingham_viscoplastic.h"
 #include "hencky_hyper_elastic.h"
+#include "hencky_hyper_elasto_plastic.h"
 #include "linear_elastic.h"
 #include "modified_cam_clay.h"
 #include "mohr_coulomb.h"
@@ -78,6 +79,16 @@ static Register<mpm::Material<2>, mpm::HenckyHyperElastic<2>, unsigned,
 static Register<mpm::Material<3>, mpm::HenckyHyperElastic<3>, unsigned,
                 const Json&>
     hencky_hyper_elastic_3d("HenckyHyperElastic3D");
+
+// Hencky Hyper ElastoPlastic 2D
+static Register<mpm::Material<2>, mpm::HenckyHyperElastoPlastic<2>, unsigned,
+                const Json&>
+    hencky_hyper_elasto_plastic_2d("HenckyHyperElastoPlastic2D");
+
+// Hencky Hyper ElastoPlastic 3D
+static Register<mpm::Material<3>, mpm::HenckyHyperElastoPlastic<3>, unsigned,
+                const Json&>
+    hencky_hyper_elasto_plastic_3d("HenckyHyperElastoPlastic3D");
 
 // Terracotta 2D
 static Register<mpm::Material<2>, mpm::Terracotta<2>, unsigned, const Json&>

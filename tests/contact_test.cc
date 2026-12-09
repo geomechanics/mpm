@@ -202,7 +202,7 @@ TEST_CASE("Contact test case", "[contact][friction][3D]") {
     // Create nodal properties
     REQUIRE_NOTHROW(mesh->create_nodal_properties());
     // Initialise
-    REQUIRE_NOTHROW(mpm_scheme->initialise());
+    REQUIRE_NOTHROW(mpm_scheme->initialise(0));
     // Contact initialize
     REQUIRE_NOTHROW(contact->initialise());
 

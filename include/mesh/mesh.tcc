@@ -2118,13 +2118,13 @@ bool mpm::Mesh<Tdim>::create_point_velocity_constraint(
 
 //! Apply point velocity constraints
 template <unsigned Tdim>
-void mpm::Mesh<Tdim>::assign_point_velocity_constraints() {
+void mpm::Mesh<Tdim>::assign_point_velocity_constraints(double current_time) {
   // Iterate over all point velocity constraints
   for (const auto& pvelocity : point_velocity_constraints_) {
     // If set id is -1, use all points
     int set_id = pvelocity->setid();
     unsigned dir = pvelocity->dir();
-    double velocity = pvelocity->velocity();
+    double velocity = pvelocity->velocity(current_time);
 
     this->iterate_over_point_set(
         set_id, std::bind(&mpm::PointBase<Tdim>::assign_velocity_constraints,

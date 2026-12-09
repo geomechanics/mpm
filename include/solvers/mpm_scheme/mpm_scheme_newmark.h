@@ -20,7 +20,8 @@ class MPMSchemeNewmark : public MPMScheme<Tdim> {
                    double beta, double gamma);
 
   //! Intialize
-  inline void initialise(bool bbar_patch_average = false) override;
+  inline void initialise(unsigned step,
+                         bool bbar_patch_average = false) override;
 
   //! Compute nodal kinematics - map mass, momentum and inertia to nodes
   //! \param[in] velocity_update Method to update nodal velocity

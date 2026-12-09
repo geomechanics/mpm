@@ -2101,9 +2101,15 @@ void mpm::MPMBase<Tdim>::point_velocity_constraints() {
         // Velocity
         double velocity = constraints.at("velocity").template get<double>();
 
+        // Get the math function
+        std::shared_ptr<FunctionBase> vfunction = nullptr;
+        if (constraints.find("math_function_id") != constraints.end())
+          vfunction = math_functions_.at(
+              constraints.at("math_function_id").template get<unsigned>());
+
         // Add velocity constraint to mesh
-        auto velocity_constraint =
-            std::make_shared<mpm::VelocityConstraint>(pset_id, dir, velocity);
+        auto velocity_constraint = std::make_shared<mpm::VelocityConstraint>(
+            pset_id, vfunction, dir, velocity);
 
         mesh_->create_point_velocity_constraint(pset_id, velocity_constraint);
       }

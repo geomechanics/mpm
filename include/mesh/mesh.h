@@ -465,7 +465,8 @@ class Mesh {
       int set_id, const std::shared_ptr<mpm::VelocityConstraint>& constraint);
 
   //! Apply points velocity constraints
-  void assign_point_velocity_constraints();
+  //! \param[in] current_time Current time
+  void assign_point_velocity_constraints(double current_time);
 
   //! Assign nodal concentrated force
   //! \param[in] nodal_forces Force at dir on nodes

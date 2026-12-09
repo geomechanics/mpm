@@ -184,7 +184,7 @@ TEST_CASE("Stress update is checked for USF, USL and MUSL",
     // Gravity
     Eigen::Matrix<double, Dim, 1> gravity = {0., 0., 9.81};
     // Initialise
-    REQUIRE_NOTHROW(mpm_scheme->initialise());
+    REQUIRE_NOTHROW(mpm_scheme->initialise(step));
 
     // Mass momentum and compute velocity at nodes
     REQUIRE_NOTHROW(mpm_scheme->compute_nodal_kinematics(
@@ -231,7 +231,7 @@ TEST_CASE("Stress update is checked for USF, USL and MUSL",
     // Gravity
     Eigen::Matrix<double, Dim, 1> gravity = {0., 0., 9.81};
     // Initialise
-    REQUIRE_NOTHROW(mpm_scheme->initialise());
+    REQUIRE_NOTHROW(mpm_scheme->initialise(step));
 
     // Mass momentum and compute velocity at nodes
     REQUIRE_NOTHROW(mpm_scheme->compute_nodal_kinematics(
@@ -278,7 +278,7 @@ TEST_CASE("Stress update is checked for USF, USL and MUSL",
     // Gravity
     Eigen::Matrix<double, Dim, 1> gravity = {0., 0., 9.81};
     // Initialise
-    REQUIRE_NOTHROW(mpm_scheme->initialise());
+    REQUIRE_NOTHROW(mpm_scheme->initialise(step));
 
     // Mass momentum and compute velocity at nodes
     REQUIRE_NOTHROW(mpm_scheme->compute_nodal_kinematics(
@@ -330,7 +330,7 @@ TEST_CASE("Stress update is checked for USF, USL and MUSL",
     // Gravity
     Eigen::Matrix<double, Dim, 1> gravity = {0., 0., 9.81};
     // Initialise
-    REQUIRE_NOTHROW(mpm_scheme->initialise());
+    REQUIRE_NOTHROW(mpm_scheme->initialise(step));
 
     // Mass momentum and compute velocity at nodes
     REQUIRE_NOTHROW(mpm_scheme->compute_nodal_kinematics(

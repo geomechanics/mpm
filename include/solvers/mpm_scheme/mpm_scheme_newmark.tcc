@@ -9,7 +9,8 @@ mpm::MPMSchemeNewmark<Tdim>::MPMSchemeNewmark(
 
 //! Initialize nodes, cells and shape functions
 template <unsigned Tdim>
-inline void mpm::MPMSchemeNewmark<Tdim>::initialise(bool bbar_patch_average) {
+inline void mpm::MPMSchemeNewmark<Tdim>::initialise(unsigned step,
+                                                    bool bbar_patch_average) {
 #pragma omp parallel sections
   {
     // Spawn a task for initialising nodes and cells
@@ -25,7 +26,7 @@ inline void mpm::MPMSchemeNewmark<Tdim>::initialise(bool bbar_patch_average) {
   }
 
   // Apply point velocity constraints
-  mesh_->assign_point_velocity_constraints();
+  mesh_->assign_point_velocity_constraints(step * dt_);
 
 #pragma omp parallel sections
   {

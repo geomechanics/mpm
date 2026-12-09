@@ -434,6 +434,16 @@ class Mesh {
   //! \param[in] current_time Current time
   void update_nodal_acceleration_constraints(double current_time);
 
+  //! Create nodal velocity constraints
+  //! \param[in] setid Node set id
+  //! \param[in] constraint Velocity constraint
+  bool create_nodal_velocity_constraint(
+      int set_id, const std::shared_ptr<mpm::VelocityConstraint>& constraint);
+
+  //! Update nodal velocity constraints
+  //! \param[in] current_time Current time
+  void update_nodal_velocity_constraints(double current_time);
+
   //! Create particle velocity constraints
   //! \param[in] setid Node set id
   //! \param[in] constraint Velocity constraint
@@ -441,7 +451,8 @@ class Mesh {
       int set_id, const std::shared_ptr<mpm::VelocityConstraint>& constraint);
 
   //! Apply particles velocity constraints
-  void apply_particle_velocity_constraints();
+  //! \param[in] current_time Current time
+  void apply_particle_velocity_constraints(double current_time);
 
   //! Create point velocity constraints
   //! \param[in] setid Node set id
@@ -881,6 +892,9 @@ class Mesh {
   //! Nodal acceleration constraints
   std::vector<std::shared_ptr<mpm::AccelerationConstraint>>
       nodal_acceleration_constraints_;
+  //! Nodal velocity constraints
+  std::vector<std::shared_ptr<mpm::VelocityConstraint>>
+      nodal_velocity_constraints_;
   //! Particle velocity constraints
   std::vector<std::shared_ptr<mpm::VelocityConstraint>>
       particle_velocity_constraints_;

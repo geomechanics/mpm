@@ -369,6 +369,25 @@ bool mpm::Node<Tdim, Tdof, Tnphases>::assign_velocity_constraint(
   return status;
 }
 
+//! Update velocity constraint
+template <unsigned Tdim, unsigned Tdof, unsigned Tnphases>
+bool mpm::Node<Tdim, Tdof, Tnphases>::update_velocity_constraint(
+    unsigned dir, double velocity) {
+  bool status = true;
+  try {
+    // Check if a velocity constraint was assigned to dir
+    if (velocity_constraints_.find(dir) != velocity_constraints_.end())
+      velocity_constraints_.find(dir)->second = velocity;
+    else
+      throw std::runtime_error("velocity constraint direction is invalid");
+
+  } catch (std::exception& exception) {
+    console_->error("{} #{}: {}\n", __FILE__, __LINE__, exception.what());
+    status = false;
+  }
+  return status;
+}
+
 //! Apply velocity constraints
 template <unsigned Tdim, unsigned Tdof, unsigned Tnphases>
 void mpm::Node<Tdim, Tdof, Tnphases>::apply_velocity_constraints() {

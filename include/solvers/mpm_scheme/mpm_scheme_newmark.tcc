@@ -65,7 +65,7 @@ inline void mpm::MPMSchemeNewmark<Tdim>::initialise(bool bbar_patch_average) {
 //! Compute nodal kinematics - map mass, momentum and inertia to nodes
 template <unsigned Tdim>
 inline void mpm::MPMSchemeNewmark<Tdim>::compute_nodal_kinematics(
-    mpm::VelocityUpdate velocity_update, unsigned phase) {
+    mpm::VelocityUpdate velocity_update, unsigned phase, unsigned step) {
   // Assign mass, momentum and inertia to nodes
   mesh_->iterate_over_particles(
       std::bind(&mpm::ParticleBase<Tdim>::map_mass_momentum_inertia_to_nodes,
@@ -224,7 +224,7 @@ inline void
 //! Postcompute nodal kinematics - map mass and momentum to nodes
 template <unsigned Tdim>
 inline void mpm::MPMSchemeNewmark<Tdim>::postcompute_nodal_kinematics(
-    mpm::VelocityUpdate velocity_update, unsigned phase) {}
+    mpm::VelocityUpdate velocity_update, unsigned phase, unsigned step) {}
 
 //! Stress update scheme
 template <unsigned Tdim>

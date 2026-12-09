@@ -140,7 +140,7 @@ bool mpm::MPMExplicit<Tdim>::solve() {
     mesh_->inject_particles(step_ * dt_);
 
     // Initialise nodes, cells and shape functions
-    mpm_scheme_->initialise(bbar_patch_average_);
+    mpm_scheme_->initialise(step_, bbar_patch_average_);
 
     // Initialise nodal properties and append material ids to node
     contact_->initialise();

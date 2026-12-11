@@ -1350,11 +1350,13 @@ void mpm::MPMBase<Tdim>::nodal_acceleration_constraints(
           // Acceleration
           double acceleration =
               constraints.at("acceleration").template get<double>();
+
           // Get the math function
           std::shared_ptr<FunctionBase> afunction = nullptr;
           if (constraints.find("math_function_id") != constraints.end())
             afunction = math_functions_.at(
                 constraints.at("math_function_id").template get<unsigned>());
+
           // Add acceleration constraint to mesh
           auto acceleration_constraint =
               std::make_shared<mpm::AccelerationConstraint>(nset_id, afunction,
@@ -1408,9 +1410,21 @@ void mpm::MPMBase<Tdim>::nodal_velocity_constraints(
           unsigned dir = constraints.at("dir").template get<unsigned>();
           // Velocity
           double velocity = constraints.at("velocity").template get<double>();
+
+          // Get the math function
+          std::shared_ptr<FunctionBase> vfunction = nullptr;
+          if (constraints.find("math_function_id") != constraints.end())
+            vfunction = math_functions_.at(
+                constraints.at("math_function_id").template get<unsigned>());
+
           // Add velocity constraint to mesh
-          auto velocity_constraint =
-              std::make_shared<mpm::VelocityConstraint>(nset_id, dir, velocity);
+          auto velocity_constraint = std::make_shared<mpm::VelocityConstraint>(
+              nset_id, vfunction, dir, velocity);
+          if (!mesh_->create_nodal_velocity_constraint(nset_id,
+                                                       velocity_constraint))
+            throw std::runtime_error(
+                "Nodal velocity constraint is not properly created");
+
           bool velocity_constraints =
               constraints_->assign_nodal_velocity_constraint(
                   nset_id, velocity_constraint);
@@ -1827,9 +1841,16 @@ void mpm::MPMBase<Tdim>::particle_velocity_constraints() {
         unsigned dir = constraints.at("dir").template get<unsigned>();
         // Velocity
         double velocity = constraints.at("velocity").template get<double>();
+
+        // Get the math function
+        std::shared_ptr<FunctionBase> vfunction = nullptr;
+        if (constraints.find("math_function_id") != constraints.end())
+          vfunction = math_functions_.at(
+              constraints.at("math_function_id").template get<unsigned>());
+
         // Add velocity constraint to mesh
-        auto velocity_constraint =
-            std::make_shared<mpm::VelocityConstraint>(pset_id, dir, velocity);
+        auto velocity_constraint = std::make_shared<mpm::VelocityConstraint>(
+            pset_id, vfunction, dir, velocity);
         mesh_->create_particle_velocity_constraint(pset_id,
                                                    velocity_constraint);
       }
@@ -2080,9 +2101,15 @@ void mpm::MPMBase<Tdim>::point_velocity_constraints() {
         // Velocity
         double velocity = constraints.at("velocity").template get<double>();
 
+        // Get the math function
+        std::shared_ptr<FunctionBase> vfunction = nullptr;
+        if (constraints.find("math_function_id") != constraints.end())
+          vfunction = math_functions_.at(
+              constraints.at("math_function_id").template get<unsigned>());
+
         // Add velocity constraint to mesh
-        auto velocity_constraint =
-            std::make_shared<mpm::VelocityConstraint>(pset_id, dir, velocity);
+        auto velocity_constraint = std::make_shared<mpm::VelocityConstraint>(
+            pset_id, vfunction, dir, velocity);
 
         mesh_->create_point_velocity_constraint(pset_id, velocity_constraint);
       }

@@ -202,13 +202,13 @@ TEST_CASE("Contact test case", "[contact][friction][3D]") {
     // Create nodal properties
     REQUIRE_NOTHROW(mesh->create_nodal_properties());
     // Initialise
-    REQUIRE_NOTHROW(mpm_scheme->initialise());
+    REQUIRE_NOTHROW(mpm_scheme->initialise(0));
     // Contact initialize
     REQUIRE_NOTHROW(contact->initialise());
 
     // Mass momentum and compute velocity at nodes
-    REQUIRE_NOTHROW(
-        mpm_scheme->compute_nodal_kinematics(mpm::VelocityUpdate::FLIP, phase));
+    REQUIRE_NOTHROW(mpm_scheme->compute_nodal_kinematics(
+        mpm::VelocityUpdate::FLIP, phase, 0));
     // Contact compute forces
     REQUIRE_NOTHROW(contact->compute_contact_forces());
   }

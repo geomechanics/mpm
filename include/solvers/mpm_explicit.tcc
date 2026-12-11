@@ -94,6 +94,10 @@ bool mpm::MPMExplicit<Tdim>::solve() {
     //! Particle entity sets and velocity constraints
     this->particle_entity_sets(false);
     this->particle_velocity_constraints();
+
+    // Point entity sets and velocity constraints
+    this->point_entity_sets(false);
+    this->point_velocity_constraints();
   } else {
     // Initialise particles
     this->initialise_particles();
@@ -101,6 +105,9 @@ bool mpm::MPMExplicit<Tdim>::solve() {
     // Compute mass
     mesh_->iterate_over_particles(std::bind(
         &mpm::ParticleBase<Tdim>::compute_mass, std::placeholders::_1));
+
+    // Initialise points
+    this->initialise_points();
 
     // Domain decompose
     this->mpi_domain_decompose(initial_step);
@@ -133,13 +140,13 @@ bool mpm::MPMExplicit<Tdim>::solve() {
     mesh_->inject_particles(step_ * dt_);
 
     // Initialise nodes, cells and shape functions
-    mpm_scheme_->initialise(bbar_patch_average_);
+    mpm_scheme_->initialise(step_, bbar_patch_average_);
 
     // Initialise nodal properties and append material ids to node
     contact_->initialise();
 
     // Mass momentum and compute velocity at nodes
-    mpm_scheme_->compute_nodal_kinematics(velocity_update_, phase);
+    mpm_scheme_->compute_nodal_kinematics(velocity_update_, phase, step_);
 
     // Map material properties to nodes
     contact_->compute_contact_forces();
@@ -178,7 +185,7 @@ bool mpm::MPMExplicit<Tdim>::solve() {
                                              step_);
 
     // Mass momentum and compute velocity at nodes
-    mpm_scheme_->postcompute_nodal_kinematics(velocity_update_, phase);
+    mpm_scheme_->postcompute_nodal_kinematics(velocity_update_, phase, step_);
 
     // Update Stress Last
     mpm_scheme_->postcompute_stress_strain(phase, pressure_smoothing_);
@@ -189,6 +196,7 @@ bool mpm::MPMExplicit<Tdim>::solve() {
 #ifdef USE_MPI
 #ifdef USE_GRAPH_PARTITIONING
     mesh_->transfer_halo_particles();
+    mesh_->transfer_halo_points();
     MPI_Barrier(MPI_COMM_WORLD);
 #endif
 #endif

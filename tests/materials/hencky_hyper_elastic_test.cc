@@ -539,12 +539,12 @@ TEST_CASE("HenckyHyperElastic is checked in 3D",
         REQUIRE(de(i, j) == Approx(de_check(i, j)).epsilon(Tolerance));
   }
   SECTION(
-      "GreenLagrangeHyperElastic check Truesdell tangent by finite "
+      "HenckyHyperElastic check Truesdell tangent by finite "
       "differences") {
     unsigned id = 0;
     auto material =
         Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()->create(
-            "GreenLagrangeHyperElastic3D", std::move(id), jmaterial);
+            "HenckyHyperElastic3D", std::move(id), jmaterial);
     mpm::dense_map state_vars = material->initialise_state_variables();
     mpm::Material<Dim>::Vector6d zero_stress =
         mpm::Material<Dim>::Vector6d::Zero();

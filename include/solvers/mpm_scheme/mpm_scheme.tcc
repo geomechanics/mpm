@@ -45,7 +45,7 @@ inline void mpm::MPMScheme<Tdim>::initialise(bool bbar_patch_average) {
 //! Compute nodal kinematics - map mass and momentum to nodes
 template <unsigned Tdim>
 inline void mpm::MPMScheme<Tdim>::compute_nodal_kinematics(
-    mpm::VelocityUpdate velocity_update, unsigned phase) {
+    mpm::VelocityUpdate velocity_update, unsigned phase, unsigned step) {
   // Assign mass and momentum to nodes
   mesh_->iterate_over_particles(
       std::bind(&mpm::ParticleBase<Tdim>::map_mass_momentum_to_nodes,
@@ -66,6 +66,9 @@ inline void mpm::MPMScheme<Tdim>::compute_nodal_kinematics(
                   false, phase, std::placeholders::_2));
   }
 #endif
+
+  // Update nodal velocity constraints
+  mesh_->update_nodal_velocity_constraints(step * dt_);
 
   // Compute nodal velocity
   mesh_->iterate_over_nodes_predicate(
@@ -240,7 +243,7 @@ inline void mpm::MPMScheme<Tdim>::compute_particle_kinematics(
                 std::placeholders::_1, dt_, velocity_update, blending_ratio));
 
   // Apply particle velocity constraints
-  mesh_->apply_particle_velocity_constraints();
+  mesh_->apply_particle_velocity_constraints(step * dt_);
 }
 
 // Locate particles

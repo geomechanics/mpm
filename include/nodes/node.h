@@ -219,6 +219,12 @@ class Node : public NodeBase<Tdim> {
   //! \param[in] velocity Applied velocity constraint
   bool assign_velocity_constraint(unsigned dir, double velocity) override;
 
+  //! Update velocity constraint
+  //! Directions can take values between 0 and Dim * Nphases
+  //! \param[in] dir Direction of velocity constraint
+  //! \param[in] velocity Applied velocity constraint
+  bool update_velocity_constraint(unsigned dir, double velocity) override;
+
   //! Apply velocity constraints
   void apply_velocity_constraints() override;
 

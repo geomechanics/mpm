@@ -38,7 +38,8 @@ class GreenLagrangeHyperElastic : public Material<Tdim> {
   GreenLagrangeHyperElastic(const GreenLagrangeHyperElastic&) = delete;
 
   //! Delete assignment operator
-  GreenLagrangeHyperElastic& operator=(const GreenLagrangeHyperElastic&) = delete;
+  GreenLagrangeHyperElastic& operator=(const GreenLagrangeHyperElastic&) =
+      delete;
 
   //! Initialise history variables
   //! \retval state_vars State variables with history

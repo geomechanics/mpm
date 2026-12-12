@@ -44,7 +44,7 @@ inline const Eigen::Matrix<double, 6, 1> voigt_form(
 //! \param[in] matrix_tensor Deformation gradient in matrix form
 //! \retval deformation_gradient_mandel_tensor Deformation gradient in Mandel
 //! notation
-inline const Eigen::Matrix<double, 6, 6>deformation_gradient_mandel_convert(
+inline const Eigen::Matrix<double, 6, 6> deformation_gradient_mandel_convert(
     const Eigen::Matrix<double, 3, 3>& matrix_tensor);
 
 //! Compute principal stress/strain from given stress/strain in matrix form

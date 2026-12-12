@@ -538,4 +538,59 @@ TEST_CASE("HenckyHyperElastic is checked in 3D",
       for (unsigned j = 0; j < de.cols(); ++j)
         REQUIRE(de(i, j) == Approx(de_check(i, j)).epsilon(Tolerance));
   }
+  SECTION(
+      "HenckyHyperElastic check Truesdell tangent by finite "
+      "differences") {
+    unsigned id = 0;
+    auto material =
+        Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()->create(
+            "HenckyHyperElastic3D", std::move(id), jmaterial);
+    mpm::dense_map state_vars = material->initialise_state_variables();
+    mpm::Material<Dim>::Vector6d zero_stress =
+        mpm::Material<Dim>::Vector6d::Zero();
+    Eigen::Matrix3d F = Eigen::Matrix3d::Identity();
+    F << 1.1, 0.15, 0.03, 0.02, 0.95, 0.07, 0.01, 0.04, 1.08;
+    const Eigen::Matrix3d identity = Eigen::Matrix3d::Identity();
+    const auto sigma_vec = material->compute_stress(
+        zero_stress, F, identity, particle.get(), &state_vars, dt);
+    const auto tangent = material->compute_consistent_tangent_matrix(
+        sigma_vec, zero_stress, F, identity, particle.get(), &state_vars, dt);
+    Eigen::Matrix3d sigma = Eigen::Matrix3d::Zero();
+    sigma(0, 0) = sigma_vec(0);
+    sigma(1, 1) = sigma_vec(1);
+    sigma(2, 2) = sigma_vec(2);
+    sigma(0, 1) = sigma(1, 0) = sigma_vec(3);
+    sigma(1, 2) = sigma(2, 1) = sigma_vec(4);
+    sigma(0, 2) = sigma(2, 0) = sigma_vec(5);
+
+    const double eps = 1.E-6;
+    for (unsigned col = 0; col < 6; ++col) {
+      Eigen::Matrix3d d = Eigen::Matrix3d::Zero();
+      if (col < 3)
+        d(col, col) = 1.0;
+      else {
+        const unsigned a = (col == 3 ? 0 : (col == 4 ? 1 : 0));
+        const unsigned b = (col == 3 ? 1 : (col == 4 ? 2 : 2));
+        d(a, b) = d(b, a) = 0.5;  // Engineering shear column
+      }
+      const auto plus = material->compute_stress(
+          zero_stress, F, identity + eps * d, particle.get(), &state_vars, dt);
+      const auto minus = material->compute_stress(
+          zero_stress, F, identity - eps * d, particle.get(), &state_vars, dt);
+      Eigen::Matrix3d dsigma = Eigen::Matrix3d::Zero();
+      const auto diff = (plus - minus) / (2.0 * eps);
+      dsigma(0, 0) = diff(0);
+      dsigma(1, 1) = diff(1);
+      dsigma(2, 2) = diff(2);
+      dsigma(0, 1) = dsigma(1, 0) = diff(3);
+      dsigma(1, 2) = dsigma(2, 1) = diff(4);
+      dsigma(0, 2) = dsigma(2, 0) = diff(5);
+      // Truesdell correction to the directional Cauchy stress derivative
+      const Eigen::Matrix3d truesdell =
+          dsigma - d * sigma - sigma * d + d.trace() * sigma;
+      const auto expected = mpm::math::voigt_form(truesdell, 1.0);
+      for (unsigned row = 0; row < 6; ++row)
+        REQUIRE(tangent(row, col) == Approx(expected(row)).epsilon(1.E-5));
+    }
+  }
 }

@@ -263,6 +263,7 @@ if(MPM_BUILD_TESTING)
     ${mpm_SOURCE_DIR}/tests/materials/bingham_test.cc
     ${mpm_SOURCE_DIR}/tests/materials/bingham_viscoplastic_test.cc
     ${mpm_SOURCE_DIR}/tests/materials/hencky_hyper_elastic_test.cc
+    ${mpm_SOURCE_DIR}/tests/materials/greenlagrange_hyper_elastic_test.cc
     ${mpm_SOURCE_DIR}/tests/materials/linear_elastic_test.cc
     ${mpm_SOURCE_DIR}/tests/materials/modified_cam_clay_test.cc
     ${mpm_SOURCE_DIR}/tests/materials/mohr_coulomb_test.cc

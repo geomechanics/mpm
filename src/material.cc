@@ -1,6 +1,7 @@
 #include "material.h"
 #include "bingham.h"
 #include "bingham_viscoplastic.h"
+#include "greenlagrange_hyper_elastic.h"
 #include "hencky_hyper_elastic.h"
 #include "linear_elastic.h"
 #include "modified_cam_clay.h"
@@ -68,6 +69,16 @@ static Register<mpm::Material<2>, mpm::NorSand<2>, unsigned, const Json&>
 // Norsand 3D
 static Register<mpm::Material<3>, mpm::NorSand<3>, unsigned, const Json&>
     nor_sand_3d("NorSand3D");
+
+// GreenLagrange Hyper Elastic 2D
+static Register<mpm::Material<2>, mpm::GreenLagrangeHyperElastic<2>, unsigned,
+                const Json&>
+    greenlagrange_hyper_elastic_2d("GreenLagrangeHyperElastic2D");
+
+// GreenLagrange Hyper Elastic 3D
+static Register<mpm::Material<3>, mpm::GreenLagrangeHyperElastic<3>, unsigned,
+                const Json&>
+    greenlagrange_hyper_elastic_3d("GreenLagrangeHyperElastic3D");
 
 // Hencky Hyper Elastic 2D
 static Register<mpm::Material<2>, mpm::HenckyHyperElastic<2>, unsigned,

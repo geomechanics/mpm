@@ -102,9 +102,6 @@ mpm::dense_map mpm::MohrCoulomb<Tdim>::initialise_state_variables() {
        check_low((tension_cutoff_ < cohesion_peak_ / std::tan(phi_peak_))
                      ? tension_cutoff_
                      : cohesion_peak_ / std::tan(phi_peak_))},
-      // Stress invariants
-      // Pressure
-      {"pressure", 0.},
       // Plastic deviatoric strain
       {"pdstrain", 0.},
       // Plastic tensile strain components
@@ -132,7 +129,6 @@ std::vector<std::string> mpm::MohrCoulomb<Tdim>::state_variables() const {
                                                "psi",
                                                "cohesion",
                                                "tension_cutoff",
-                                               "pressure",
                                                "pdstrain",
                                                "plastic_strain_t0",
                                                "plastic_strain_t1",
@@ -155,7 +151,6 @@ void mpm::MohrCoulomb<Tdim>::compute_stress_invariants(
     const Vector6d& stress, mpm::dense_map* state_vars, Vector3d& invariants) {
   // Compute the mean pressure
   invariants(0) = -mpm::materials::p(stress);
-  (*state_vars).at("pressure") = -mpm::materials::p(stress);
   // Compute tau
   invariants(1) = std::sqrt(mpm::materials::j2(stress));
   // Compute theta value

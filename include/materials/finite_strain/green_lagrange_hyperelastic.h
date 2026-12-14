@@ -98,12 +98,10 @@ class GreenLagrangeHyperElastic : public Material<Tdim> {
   //! Compute elastic tensor
   bool compute_elastic_tensor_mandel();
 
- private:
   //! Construct 6x6 Mandel push-forward operator from deformation gradient
   static Matrix6x6 mandel_push_forward_operator(
       const Eigen::Matrix<double, 3, 3>& deformation_gradient);
 
- private:
   //! Elastic stiffness matrix
   Matrix6x6 de_;
   //! Density

@@ -90,10 +90,9 @@ inline const Eigen::Matrix<double, 6, 1> mpm::math::voigt_form(
 
 //! Convert 2nd-order symmetric tensor from full matrix form to Mandel notation
 //! Wrapper function for voigt_form with shear_multiplier = sqrt(2.0)
-template <unsigned Tdim>
-inline const Eigen::Matrix<double, 6, 1> mandel_form(
-    const Eigen::Matrix<double, Tdim, Tdim>& matrix_tensor) {
-  return mpm::math::voigt_form<Tdim>(matrix_tensor, std::sqrt(2.0));
+inline const Eigen::Matrix<double, 6, 1> mpm::math::mandel_form(
+    const Eigen::Matrix<double, 3, 3>& matrix_tensor) {
+  return mpm::math::voigt_form(matrix_tensor, std::sqrt(2.0));
 }
 
 //! Compute principal stress/strain from given stress/strain in matrix form

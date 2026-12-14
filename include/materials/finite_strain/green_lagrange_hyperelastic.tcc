@@ -111,7 +111,7 @@ Eigen::Matrix<double, 6, 1>
 
   // Green Lagrange strain vector in Mandel notation
   const Eigen::Matrix<double, 6, 1> green_lagrange_strain_vector =
-      mpm::math::voigt_form(green_lagrange_strain, std::sqrt(2.0));
+      mpm::math::mandel_form(green_lagrange_strain);
 
   // PK2 stress in Mandel notation
   const Eigen::Matrix<double, 6, 1> pk2_stress_mandel_vector =

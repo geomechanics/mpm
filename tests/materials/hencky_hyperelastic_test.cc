@@ -5,7 +5,7 @@
 #include "json.hpp"
 
 #include "cell.h"
-#include "hencky_hyper_elastic.h"
+#include "hencky_hyperelastic.h"
 #include "material.h"
 #include "node.h"
 #include "particle_finite_strain.h"
@@ -13,7 +13,7 @@
 //! Check HenckyHyperElastic class in 2D
 //! Cohesion only, without softening
 TEST_CASE("HenckyHyperElastic is checked in 2D",
-          "[material][hencky_hyper_elastic][2D]") {
+          "[material][hencky_hyperelastic][2D]") {
   // Tolerance
   const double Tolerance = 1.E-7;
 
@@ -350,7 +350,7 @@ TEST_CASE("HenckyHyperElastic is checked in 2D",
 
 //! Check HenckyHyperElastic class in 3D
 TEST_CASE("HenckyHyperElastic is checked in 3D",
-          "[material][hencky_hyper_elastic][3D]") {
+          "[material][hencky_hyperelastic][3D]") {
   // Tolerance
   const double Tolerance = 1.E-7;
 

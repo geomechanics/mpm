@@ -1,5 +1,5 @@
-#ifndef MPM_MATERIAL_GREENLAGRANGE_HYPER_ELASTIC_H_
-#define MPM_MATERIAL_GREENLAGRANGE_HYPER_ELASTIC_H_
+#ifndef MPM_MATERIAL_GREEN_LAGRANGE_HYPERELASTIC_H_
+#define MPM_MATERIAL_GREEN_LAGRANGE_HYPERELASTIC_H_
 
 #include <limits>
 
@@ -96,7 +96,12 @@ class GreenLagrangeHyperElastic : public Material<Tdim> {
 
  private:
   //! Compute elastic tensor
-  bool compute_elastic_tensor();
+  bool compute_elastic_tensor_mandel();
+
+ private:
+  //! Construct 6x6 Mandel push-forward operator from deformation gradient
+  static Matrix6x6 mandel_push_forward_operator(
+      const Eigen::Matrix<double, 3, 3>& deformation_gradient);
 
  private:
   //! Elastic stiffness matrix
@@ -114,6 +119,6 @@ class GreenLagrangeHyperElastic : public Material<Tdim> {
 };  // GreenLagrangeHyperElastic class
 }  // namespace mpm
 
-#include "greenlagrange_hyper_elastic.tcc"
+#include "green_lagrange_hyperelastic.tcc"
 
-#endif  // MPM_MATERIAL_GREENLAGRANGE_HYPER_ELASTIC_H
+#endif  // MPM_MATERIAL_GREEN_LAGRANGE_HYPERELASTIC_H

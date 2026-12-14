@@ -6,7 +6,7 @@
 #include "json.hpp"
 
 #include "cell.h"
-#include "greenlagrange_hyper_elastic.h"
+#include "green_lagrange_hyperelastic.h"
 #include "material.h"
 #include "node.h"
 #include "particle_finite_strain.h"
@@ -14,7 +14,7 @@
 //! Check GreenLagrangeHyperElastic class in 2D
 //! Saint Venant-Kirchhoff hyperelasticity
 TEST_CASE("GreenLagrangeHyperElastic is checked in 2D",
-          "[material][greenlagrange_hyper_elastic][2D]") {
+          "[material][green_lagrange_hyperelastic][2D]") {
   // Tolerance
   const double Tolerance = 1.E-7;
 
@@ -321,7 +321,7 @@ TEST_CASE("GreenLagrangeHyperElastic is checked in 2D",
 
 //! Check GreenLagrangeHyperElastic class in 3D
 TEST_CASE("GreenLagrangeHyperElastic is checked in 3D",
-          "[material][greenlagrange_hyper_elastic][3D]") {
+          "[material][green_lagrange_hyperelastic][3D]") {
   // Tolerance
   const double Tolerance = 1.E-7;
 

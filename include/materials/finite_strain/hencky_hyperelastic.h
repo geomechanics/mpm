@@ -1,5 +1,5 @@
-#ifndef MPM_MATERIAL_HENCKY_HYPER_ELASTIC_H_
-#define MPM_MATERIAL_HENCKY_HYPER_ELASTIC_H_
+#ifndef MPM_MATERIAL_HENCKY_HYPERELASTIC_H_
+#define MPM_MATERIAL_HENCKY_HYPERELASTIC_H_
 
 #include <limits>
 
@@ -92,6 +92,12 @@ class HenckyHyperElastic : public Material<Tdim> {
   //! Compute elastic tensor
   bool compute_elastic_tensor();
 
+  //! Construct 6x6 Mandel push-forward operator from deformation gradient
+  //! \param[in] deformation_gradient Deformation gradient
+  //! \retval mandel_push_forward_tensor Mandel transformation operator
+  Matrix6x6 mandel_push_forward_operator(
+      const Eigen::Matrix<double, 3, 3>& deformation_gradient) const;
+
  private:
   //! Elastic stiffness matrix
   Matrix6x6 de_;
@@ -108,6 +114,6 @@ class HenckyHyperElastic : public Material<Tdim> {
 };  // HenckyHyperElastic class
 }  // namespace mpm
 
-#include "hencky_hyper_elastic.tcc"
+#include "hencky_hyperelastic.tcc"
 
-#endif  // MPM_MATERIAL_HENCKY_HYPER_ELASTIC_H
+#endif  // MPM_MATERIAL_HENCKY_HYPERELASTIC_H

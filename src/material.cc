@@ -1,7 +1,8 @@
 #include "material.h"
 #include "bingham.h"
 #include "bingham_viscoplastic.h"
-#include "hencky_hyper_elastic.h"
+#include "green_lagrange_hyperelastic.h"
+#include "hencky_hyperelastic.h"
 #include "linear_elastic.h"
 #include "modified_cam_clay.h"
 #include "mohr_coulomb.h"
@@ -69,15 +70,25 @@ static Register<mpm::Material<2>, mpm::NorSand<2>, unsigned, const Json&>
 static Register<mpm::Material<3>, mpm::NorSand<3>, unsigned, const Json&>
     nor_sand_3d("NorSand3D");
 
+// GreenLagrange Hyper Elastic 2D
+static Register<mpm::Material<2>, mpm::GreenLagrangeHyperElastic<2>, unsigned,
+                const Json&>
+    green_lagrange_hyperelastic_2d("GreenLagrangeHyperElastic2D");
+
+// GreenLagrange Hyper Elastic 3D
+static Register<mpm::Material<3>, mpm::GreenLagrangeHyperElastic<3>, unsigned,
+                const Json&>
+    green_lagrange_hyperelastic_3d("GreenLagrangeHyperElastic3D");
+
 // Hencky Hyper Elastic 2D
 static Register<mpm::Material<2>, mpm::HenckyHyperElastic<2>, unsigned,
                 const Json&>
-    hencky_hyper_elastic_2d("HenckyHyperElastic2D");
+    hencky_hyperelastic_2d("HenckyHyperElastic2D");
 
 // Hencky Hyper Elastic 3D
 static Register<mpm::Material<3>, mpm::HenckyHyperElastic<3>, unsigned,
                 const Json&>
-    hencky_hyper_elastic_3d("HenckyHyperElastic3D");
+    hencky_hyperelastic_3d("HenckyHyperElastic3D");
 
 // Terracotta 2D
 static Register<mpm::Material<2>, mpm::Terracotta<2>, unsigned, const Json&>

@@ -1,3 +1,4 @@
+#include <cmath>
 #include <limits>
 
 #include "Eigen/Dense"
@@ -5,15 +6,15 @@
 #include "json.hpp"
 
 #include "cell.h"
-#include "hencky_hyper_elastic.h"
+#include "green_lagrange_hyperelastic.h"
 #include "material.h"
 #include "node.h"
 #include "particle_finite_strain.h"
 
-//! Check HenckyHyperElastic class in 2D
-//! Cohesion only, without softening
-TEST_CASE("HenckyHyperElastic is checked in 2D",
-          "[material][hencky_hyper_elastic][2D]") {
+//! Check GreenLagrangeHyperElastic class in 2D
+//! Saint Venant-Kirchhoff hyperelasticity
+TEST_CASE("GreenLagrangeHyperElastic is checked in 2D",
+          "[material][green_lagrange_hyperelastic][2D]") {
   // Tolerance
   const double Tolerance = 1.E-7;
 
@@ -34,29 +35,29 @@ TEST_CASE("HenckyHyperElastic is checked in 2D",
   jmaterial["poisson_ratio"] = 0.3;
 
   //! Check for id = 0
-  SECTION("HenckyHyperElastic id is zero") {
+  SECTION("GreenLagrangeHyperElastic id is zero") {
     unsigned id = 0;
     auto material =
         Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()->create(
-            "HenckyHyperElastic2D", std::move(id), jmaterial);
+            "GreenLagrangeHyperElastic2D", std::move(id), jmaterial);
     REQUIRE(material->id() == 0);
   }
 
   //! Check for positive id
-  SECTION("HenckyHyperElastic id is positive") {
+  SECTION("GreenLagrangeHyperElastic id is positive") {
     //! Check for id is a positive value
     unsigned id = std::numeric_limits<unsigned>::max();
     auto material =
         Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()->create(
-            "HenckyHyperElastic2D", std::move(id), jmaterial);
+            "GreenLagrangeHyperElastic2D", std::move(id), jmaterial);
     REQUIRE(material->id() == std::numeric_limits<unsigned>::max());
   }
 
   //! Check failed initialisation
-  SECTION("HenckyHyperElastic failed initialisation") {
+  SECTION("GreenLagrangeHyperElastic failed initialisation") {
     unsigned id = 0;
-    auto logger =
-        std::make_unique<spdlog::logger>("Hencky_Test", mpm::stdout_sink);
+    auto logger = std::make_unique<spdlog::logger>("GreenLagrange_Test",
+                                                   mpm::stdout_sink);
     // Initialise material
     Json jmaterial;
     jmaterial["density"] = 1000.;
@@ -64,19 +65,19 @@ TEST_CASE("HenckyHyperElastic is checked in 2D",
     try {
       auto material =
           Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()
-              ->create("HenckyHyperElastic2D", std::move(id), jmaterial);
+              ->create("GreenLagrangeHyperElastic2D", std::move(id), jmaterial);
     } catch (std::exception& except) {
-      logger->error("HenckyHyperElastic initialization failed: {}",
+      logger->error("GreenLagrangeHyperElastic initialization failed: {}",
                     except.what());
     }
   }
 
   //! Check material properties
-  SECTION("HenckyHyperElastic check material properties") {
+  SECTION("GreenLagrangeHyperElastic check material properties") {
     unsigned id = 0;
     auto material =
         Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()->create(
-            "HenckyHyperElastic2D", std::move(id), jmaterial);
+            "GreenLagrangeHyperElastic2D", std::move(id), jmaterial);
     REQUIRE(material->id() == 0);
 
     // Get material properties
@@ -97,11 +98,11 @@ TEST_CASE("HenckyHyperElastic is checked in 2D",
     }
   }
 
-  SECTION("HenckyHyperElastic check stresses") {
+  SECTION("GreenLagrangeHyperElastic check stresses") {
     unsigned id = 0;
     auto material =
         Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()->create(
-            "HenckyHyperElastic2D", std::move(id), jmaterial);
+            "GreenLagrangeHyperElastic2D", std::move(id), jmaterial);
     REQUIRE(material->id() == 0);
 
     // Initialise stress
@@ -151,12 +152,18 @@ TEST_CASE("HenckyHyperElastic is checked in 2D",
         particle.get(), &state_vars, dt);
 
     // Check stressees
-    REQUIRE(updated_stress(0) == Approx(2663083.5703869392).epsilon(Tolerance));
-    REQUIRE(updated_stress(1) == Approx(3616688.4905331349).epsilon(Tolerance));
-    REQUIRE(updated_stress(2) == Approx(1883931.6182760221).epsilon(Tolerance));
-    REQUIRE(updated_stress(3) == Approx(0.000000e+00).epsilon(Tolerance));
-    REQUIRE(updated_stress(4) == Approx(0.000000e+00).epsilon(Tolerance));
-    REQUIRE(updated_stress(5) == Approx(0.000000e+00).epsilon(Tolerance));
+    REQUIRE(updated_stress(0) ==
+            Approx(5.25384615384615e+06).epsilon(Tolerance));
+    REQUIRE(updated_stress(1) ==
+            Approx(1.21033653846154e+07).epsilon(Tolerance));
+    REQUIRE(updated_stress(2) ==
+            Approx(2.70833333333333e+06).epsilon(Tolerance));
+    REQUIRE(updated_stress(3) ==
+            Approx(0.00000000000000e+00).epsilon(Tolerance));
+    REQUIRE(updated_stress(4) ==
+            Approx(0.00000000000000e+00).epsilon(Tolerance));
+    REQUIRE(updated_stress(5) ==
+            Approx(0.00000000000000e+00).epsilon(Tolerance));
 
     // Set deformation gradient increment
     deformation_gradient_increment.setIdentity();
@@ -174,12 +181,18 @@ TEST_CASE("HenckyHyperElastic is checked in 2D",
         particle.get(), &state_vars, dt);
 
     // Check stressees
-    REQUIRE(updated_stress(0) == Approx(2500707.2070595203).epsilon(Tolerance));
-    REQUIRE(updated_stress(1) == Approx(3226098.9330674084).epsilon(Tolerance));
-    REQUIRE(updated_stress(2) == Approx(1718041.8420380789).epsilon(Tolerance));
-    REQUIRE(updated_stress(3) == Approx(1692580.6940184042).epsilon(Tolerance));
-    REQUIRE(updated_stress(4) == Approx(0.000000e+00).epsilon(Tolerance));
-    REQUIRE(updated_stress(5) == Approx(0.000000e+00).epsilon(Tolerance));
+    REQUIRE(updated_stress(0) ==
+            Approx(1.40470085470085e+07).epsilon(Tolerance));
+    REQUIRE(updated_stress(1) ==
+            Approx(2.01303418803419e+07).epsilon(Tolerance));
+    REQUIRE(updated_stress(2) ==
+            Approx(3.81054131054131e+06).epsilon(Tolerance));
+    REQUIRE(updated_stress(3) ==
+            Approx(1.41944444444444e+07).epsilon(Tolerance));
+    REQUIRE(updated_stress(4) ==
+            Approx(0.00000000000000e+00).epsilon(Tolerance));
+    REQUIRE(updated_stress(5) ==
+            Approx(0.00000000000000e+00).epsilon(Tolerance));
 
     // Compute consistent tangent matrix
     auto de = material->compute_consistent_tangent_matrix(
@@ -187,18 +200,17 @@ TEST_CASE("HenckyHyperElastic is checked in 2D",
         deformation_gradient_increment, particle.get(), &state_vars, dt);
 
     // Values of reduced constitutive relations matrix
-    // Reference spatial consistent tangent for finite-strain Hencky
-    // hyperelasticity, including the spectral logarithmic strain
-    // derivative and Truesdell stress-rate correction.
+    // Reference spatial Truesdell tangent for SVK hyperelasticity,
+    // computed independently using B = F * F.transpose().
     Eigen::Matrix<double, 6, 6> de_check;
     // clang-format off
     de_check <<
-      3.696830162807e+06,  3.172600627253e+06,  3.561253561254e+06, -1.609297922447e+06,  0.000000000000e+00,  0.000000000000e+00,
-      3.172600627253e+06,  2.246046710791e+06,  3.561253561254e+06, -1.775863465590e+06,  0.000000000000e+00,  0.000000000000e+00,
-      3.561253561254e+06,  3.561253561254e+06,  4.873507958849e+06,  0.000000000000e+00,  0.000000000000e+00,  0.000000000000e+00,
-      -1.609297922447e+06, -1.775863465590e+06,  0.000000000000e+00, -4.713877210339e+05,  0.000000000000e+00,  0.000000000000e+00,
-      0.000000000000e+00,  0.000000000000e+00,  0.000000000000e+00,  0.000000000000e+00,  7.832356067667e+04, -7.135496417527e+05,
-      0.000000000000e+00,  0.000000000000e+00,  0.000000000000e+00,  0.000000000000e+00, -7.135496417527e+05,  3.841305499993e+05;
+      2.692307692308e+07, 2.253846153846e+07, 6.410256410256e+06, 1.884615384615e+07, 0.000000000000e+00, 0.000000000000e+00,
+      2.253846153846e+07, 4.550000000000e+07, 8.333333333333e+06, 2.450000000000e+07, 0.000000000000e+00, 0.000000000000e+00,
+      6.410256410256e+06, 8.333333333333e+06, 8.309591642925e+06, 4.487179487179e+06, 0.000000000000e+00, 0.000000000000e+00,
+      1.884615384615e+07, 2.450000000000e+07, 4.487179487179e+06, 1.942307692308e+07, 0.000000000000e+00, 0.000000000000e+00,
+      0.000000000000e+00, 0.000000000000e+00, 0.000000000000e+00, 0.000000000000e+00, 5.555555555556e+06, 2.991452991453e+06,
+      0.000000000000e+00, 0.000000000000e+00, 0.000000000000e+00, 0.000000000000e+00, 2.991452991453e+06, 4.273504273504e+06;
     // clang-format on
     // Check cell stiffness matrix
     for (unsigned i = 0; i < de.rows(); ++i)
@@ -206,38 +218,34 @@ TEST_CASE("HenckyHyperElastic is checked in 2D",
         REQUIRE(de(i, j) == Approx(de_check(i, j)).epsilon(Tolerance));
   }
 
-  SECTION("HenckyHyperElastic check stresses fail") {
+  SECTION("GreenLagrangeHyperElastic check rigid rotation") {
     unsigned id = 0;
     auto material =
         Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()->create(
-            "HenckyHyperElastic2D", std::move(id), jmaterial);
-    REQUIRE(material->id() == 0);
-
-    // Initialise stress and strain
-    mpm::Material<Dim>::Vector6d stress;
-    stress.setZero();
-    mpm::Material<Dim>::Vector6d updated_stress;
-    updated_stress.setZero();
-    mpm::Material<Dim>::Vector6d dstrain;
-    dstrain.setZero();
-
-    // Compute updated stress
+            "GreenLagrangeHyperElastic2D", std::move(id), jmaterial);
     mpm::dense_map state_vars = material->initialise_state_variables();
-    REQUIRE_THROWS(material->compute_stress(stress, dstrain, particle.get(),
-                                            &state_vars, dt));
-
-    REQUIRE_THROWS(material->compute_consistent_tangent_matrix(
-        updated_stress, stress, dstrain, particle.get(), &state_vars, dt));
+    mpm::Material<Dim>::Vector6d stress = mpm::Material<Dim>::Vector6d::Zero();
+    Eigen::Matrix3d F = Eigen::Matrix3d::Identity();
+    Eigen::Matrix3d F_inc = Eigen::Matrix3d::Identity();
+    const double theta = 0.7;
+    F_inc(0, 0) = std::cos(theta);
+    F_inc(0, 1) = -std::sin(theta);
+    F_inc(1, 0) = std::sin(theta);
+    F_inc(1, 1) = std::cos(theta);
+    const auto updated_stress = material->compute_stress(
+        stress, F, F_inc, particle.get(), &state_vars, dt);
+    for (unsigned i = 0; i < 6; ++i)
+      REQUIRE(std::abs(updated_stress(i)) < 1.E-7);
   }
 
-  SECTION("HenckyHyperElastic check simple shear stresses") {
+  SECTION("GreenLagrangeHyperElastic check simple shear stresses") {
     unsigned id = 0;
     jmaterial["density"] = 1000.;
     jmaterial["youngs_modulus"] = 210.E9;
     jmaterial["poisson_ratio"] = 0.3;
     auto material =
         Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()->create(
-            "HenckyHyperElastic2D", std::move(id), jmaterial);
+            "GreenLagrangeHyperElastic2D", std::move(id), jmaterial);
     REQUIRE(material->id() == 0);
     mpm::dense_map state_vars = material->initialise_state_variables();
     const double G = 8.076923076923077e+10;
@@ -255,15 +263,8 @@ TEST_CASE("HenckyHyperElastic is checked in 2D",
     Eigen::Matrix<double, 3, 3> F_inc = Eigen::Matrix<double, 3, 3>::Identity();
     F_inc(0, 1) = shear_inc;
 
-    // Expected solution for step 20
-    Eigen::VectorXd exp_normalized_sigma_xy(step);
-    exp_normalized_sigma_xy << 0.48015546341516, 0.86081788192801,
-        1.10903548889591, 1.24645048028046, 1.30885233370922, 1.32547078214369,
-        1.31565902088005, 1.29122682289201, 1.25915754948669, 1.22353257912461,
-        1.18672164153249, 1.15008652284837, 1.11439252642938, 1.08004989020512,
-        1.04725676503674, 1.01608483384284, 0.98653112251039, 0.95854961982105,
-        0.93207067967821, 0.90701294047153;
-
+    // SVK analytical simple shear: sigma_xy / G = gamma + (1 + lambda/(2*G)) *
+    // gamma^3. F = I + gamma e_x (tensor) e_y, with J = 1.
     for (unsigned i = 0; i < step; ++i) {
       particle->assign_deformation_gradient_increment(F_inc);
       Eigen::Matrix3d F = particle->deformation_gradient();
@@ -273,8 +274,11 @@ TEST_CASE("HenckyHyperElastic is checked in 2D",
                                         &state_vars, dt);
 
       // Check stresses
-      REQUIRE((stress(3) / G) ==
-              Approx(exp_normalized_sigma_xy(i)).epsilon(Tolerance));
+      const double gamma = (i + 1) * shear_inc;
+      const double lambda = 210.E9 * 0.3 / (1.3 * 0.4);
+      const double expected =
+          gamma + (1.0 + lambda / (2.0 * G)) * gamma * gamma * gamma;
+      REQUIRE((stress(3) / G) == Approx(expected).epsilon(Tolerance));
 
       // Update deformation gradient
       particle->update_deformation_gradient();
@@ -291,43 +295,7 @@ TEST_CASE("HenckyHyperElastic is checked in 2D",
     particle->assign_deformation_gradient(
         Eigen::Matrix<double, 3, 3>::Identity());
 
-    // Expected solution for step 1000: only check every 10 indices
-    Eigen::VectorXd exp_normalized_sigma_xy_fine(step / 10);
-    exp_normalized_sigma_xy_fine << 0.009999833336667, 0.109778702115125,
-        0.208469986269071, 0.305128339720869, 0.398885943525585,
-        0.488980981808193, 0.574777789109029, 0.655777918655055,
-        0.731622443315117, 0.802086648310069, 0.867068811041632,
-        0.926574974349042, 0.980701554565920, 1.029617369221540,
-        1.073546312070880, 1.112751523010190, 1.147521552022290,
-        1.178158730195470, 1.204969747751010, 1.228258295880370,
-        1.248319545370720, 1.265436196901100, 1.279875832115930,
-        1.291889309589100, 1.301709976544670, 1.309553499162390,
-        1.315618147089720, 1.320085398725520, 1.323120761491620,
-        1.324874725072750, 1.325483785426830, 1.325071493504310,
-        1.323749495484450, 1.321618541412270, 1.318769446872900,
-        1.315283998205060, 1.311235796110890, 1.306691035689540,
-        1.301709223172760, 1.296343831188790, 1.290642895398830,
-        1.284649555974340, 1.278402547718490, 1.271936642763120,
-        1.265283049755330, 1.258469773331070, 1.251521937492930,
-        1.244462076289450, 1.237310394953910, 1.230085004412960,
-        1.222802131830590, 1.215476309615310, 1.208120545093100,
-        1.200746472837230, 1.193364491450340, 1.185983886413840,
-        1.178612940454970, 1.171259032732430, 1.163928728005770,
-        1.156627856831570, 1.149361587719420, 1.142134492082070,
-        1.134950602725370, 1.127813466544750, 1.120726192023810,
-        1.113691492067620, 1.106711722646790, 1.099788917677870,
-        1.092924820520920, 1.086120912434760, 1.079378438294940,
-        1.072698429847360, 1.066081726742180, 1.059528995567220,
-        1.053040747077530, 1.046617351797410, 1.040259054153290,
-        1.033965985279750, 1.027738174626340, 1.021575560480400,
-        1.015477999509030, 1.009445275413530, 1.003477106780060,
-        0.997573154202077, 0.991733026742921, 0.985956287799803,
-        0.980242460424916, 0.974591032153762, 0.969001459386063,
-        0.963473171360289, 0.958005573758851, 0.952598051977662,
-        0.947249974090389, 0.941960693535062, 0.936729551548041,
-        0.931555879367977, 0.926439000230461, 0.921378231171984,
-        0.916372884660250, 0.911422270066273;
-
+    // Repeat the same analytical shear check with 1000 increments.
     for (unsigned i = 0; i < step; ++i) {
       particle->assign_deformation_gradient_increment(F_inc);
       Eigen::Matrix3d F = particle->deformation_gradient();
@@ -337,10 +305,13 @@ TEST_CASE("HenckyHyperElastic is checked in 2D",
                                         &state_vars, dt);
 
       // Check stresses
-      if (i % 10 == 0)
-        REQUIRE(
-            (stress(3) / G) ==
-            Approx(exp_normalized_sigma_xy_fine(i / 10)).epsilon(Tolerance));
+      if (i % 10 == 0) {
+        const double gamma = (i + 1) * shear_inc;
+        const double lambda = 210.E9 * 0.3 / (1.3 * 0.4);
+        const double expected =
+            gamma + (1.0 + lambda / (2.0 * G)) * gamma * gamma * gamma;
+        REQUIRE((stress(3) / G) == Approx(expected).epsilon(Tolerance));
+      }
 
       // Update deformation gradient
       particle->update_deformation_gradient();
@@ -348,9 +319,9 @@ TEST_CASE("HenckyHyperElastic is checked in 2D",
   }
 }
 
-//! Check HenckyHyperElastic class in 3D
-TEST_CASE("HenckyHyperElastic is checked in 3D",
-          "[material][hencky_hyper_elastic][3D]") {
+//! Check GreenLagrangeHyperElastic class in 3D
+TEST_CASE("GreenLagrangeHyperElastic is checked in 3D",
+          "[material][green_lagrange_hyperelastic][3D]") {
   // Tolerance
   const double Tolerance = 1.E-7;
 
@@ -371,25 +342,25 @@ TEST_CASE("HenckyHyperElastic is checked in 3D",
   jmaterial["poisson_ratio"] = 0.3;
 
   //! Check for id = 0
-  SECTION("HenckyHyperElastic id is zero") {
+  SECTION("GreenLagrangeHyperElastic id is zero") {
     unsigned id = 0;
     auto material =
         Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()->create(
-            "HenckyHyperElastic3D", std::move(id), jmaterial);
+            "GreenLagrangeHyperElastic3D", std::move(id), jmaterial);
     REQUIRE(material->id() == 0);
   }
 
-  SECTION("HenckyHyperElastic id is positive") {
+  SECTION("GreenLagrangeHyperElastic id is positive") {
     //! Check for id is a positive value
     unsigned id = std::numeric_limits<unsigned>::max();
     auto material =
         Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()->create(
-            "HenckyHyperElastic3D", std::move(id), jmaterial);
+            "GreenLagrangeHyperElastic3D", std::move(id), jmaterial);
     REQUIRE(material->id() == std::numeric_limits<unsigned>::max());
   }
 
   //! Check failed initialisation
-  SECTION("HenckyHyperElastic failed initialisation") {
+  SECTION("GreenLagrangeHyperElastic failed initialisation") {
     unsigned id = 0;
     // Initialise material
     Json jmaterial;
@@ -397,15 +368,15 @@ TEST_CASE("HenckyHyperElastic is checked in 3D",
     jmaterial["poisson_ratio"] = 0.3;
     auto material =
         Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()->create(
-            "HenckyHyperElastic3D", std::move(id), jmaterial);
+            "GreenLagrangeHyperElastic3D", std::move(id), jmaterial);
   }
 
   //! Check material properties
-  SECTION("HenckyHyperElastic check material properties") {
+  SECTION("GreenLagrangeHyperElastic check material properties") {
     unsigned id = 0;
     auto material =
         Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()->create(
-            "HenckyHyperElastic3D", std::move(id), jmaterial);
+            "GreenLagrangeHyperElastic3D", std::move(id), jmaterial);
     REQUIRE(material->id() == 0);
 
     // Get material properties
@@ -426,11 +397,11 @@ TEST_CASE("HenckyHyperElastic is checked in 3D",
     }
   }
 
-  SECTION("HenckyHyperElastic check stresses") {
+  SECTION("GreenLagrangeHyperElastic check stresses") {
     unsigned id = 0;
     auto material =
         Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()->create(
-            "HenckyHyperElastic3D", std::move(id), jmaterial);
+            "GreenLagrangeHyperElastic3D", std::move(id), jmaterial);
     REQUIRE(material->id() == 0);
 
     // Initialise stress
@@ -481,12 +452,18 @@ TEST_CASE("HenckyHyperElastic is checked in 3D",
         particle.get(), &state_vars, dt);
 
     // Check stressees
-    REQUIRE(updated_stress(0) == Approx(2583766.2332724314).epsilon(Tolerance));
-    REQUIRE(updated_stress(1) == Approx(3643327.2556570931).epsilon(Tolerance));
-    REQUIRE(updated_stress(2) == Approx(1217754.4932354854).epsilon(Tolerance));
-    REQUIRE(updated_stress(3) == Approx(0.000000e+00).epsilon(Tolerance));
-    REQUIRE(updated_stress(4) == Approx(0.000000e+00).epsilon(Tolerance));
-    REQUIRE(updated_stress(5) == Approx(0.000000e+00).epsilon(Tolerance));
+    REQUIRE(updated_stress(0) ==
+            Approx(5.35042735042735e+06).epsilon(Tolerance));
+    REQUIRE(updated_stress(1) ==
+            Approx(1.26869658119658e+07).epsilon(Tolerance));
+    REQUIRE(updated_stress(2) ==
+            Approx(1.79807692307692e+06).epsilon(Tolerance));
+    REQUIRE(updated_stress(3) ==
+            Approx(0.00000000000000e+00).epsilon(Tolerance));
+    REQUIRE(updated_stress(4) ==
+            Approx(0.00000000000000e+00).epsilon(Tolerance));
+    REQUIRE(updated_stress(5) ==
+            Approx(0.00000000000000e+00).epsilon(Tolerance));
 
     // Set deformation gradient increment
     deformation_gradient_increment.setIdentity();
@@ -509,33 +486,94 @@ TEST_CASE("HenckyHyperElastic is checked in 3D",
         particle.get(), &state_vars, dt);
 
     // Check stressees
-    REQUIRE(updated_stress(0) == Approx(1789169.4090916624).epsilon(Tolerance));
-    REQUIRE(updated_stress(1) == Approx(1568230.513314954).epsilon(Tolerance));
+    REQUIRE(updated_stress(0) ==
+            Approx(5.37588094167041e+07).epsilon(Tolerance));
+    REQUIRE(updated_stress(1) ==
+            Approx(5.94299182786025e+07).epsilon(Tolerance));
     REQUIRE(updated_stress(2) ==
-            Approx(-2731967.4967589919).epsilon(Tolerance));
-    REQUIRE(updated_stress(3) == Approx(2165104.51574643).epsilon(Tolerance));
-    REQUIRE(updated_stress(4) == Approx(3837466.7808993636).epsilon(Tolerance));
-    REQUIRE(updated_stress(5) == Approx(2951397.3803139897).epsilon(Tolerance));
+            Approx(3.06659544159544e+07).epsilon(Tolerance));
+    REQUIRE(updated_stress(3) ==
+            Approx(4.88763307842255e+07).epsilon(Tolerance));
+    REQUIRE(updated_stress(4) ==
+            Approx(4.05026990553306e+07).epsilon(Tolerance));
+    REQUIRE(updated_stress(5) ==
+            Approx(3.71643049932524e+07).epsilon(Tolerance));
 
     // Compute consistent tangent matrix
     auto de = material->compute_consistent_tangent_matrix(
         updated_stress, stress, deformation_gradient,
         deformation_gradient_increment, particle.get(), &state_vars, dt);
-
+    // de_check is the reference spatial Truesdell tangent in Mandel notation
     Eigen::Matrix<double, 6, 6> de_check;
     // clang-format off
     de_check <<
-      1.065388145595e+07,  5.186709340915e+06,  4.947542119842e+06, -1.735566401527e+06, -5.101674393247e+05, -3.136880909193e+06,
-      5.186709340915e+06,  1.155518218699e+07,  4.488119180356e+06, -1.721652503751e+06, -4.218087513883e+06, -6.408743951742e+05,
-      4.947542119842e+06,  4.488119180356e+06,  2.039474542821e+07, -8.729901262141e+05, -2.946678608591e+06, -2.125039456261e+06,
-    -1.735566401527e+06, -1.721652503751e+06, -8.729901262141e+05,  2.525283809823e+06, -1.866456826681e+06, -2.396712973746e+06,
-    -5.101674393247e+05, -4.218087513883e+06, -2.946678608591e+06, -1.866456826681e+06,  4.972180958239e+06, -9.621143412210e+05,
-    -3.136880909193e+06, -6.408743951742e+05, -2.125039456261e+06, -2.396712973746e+06, -9.621143412210e+05,  5.023076420556e+06;
+      7.811366021892e+07, 5.619508172140e+07, 3.266306792623e+07, 5.314289998501e+07, 3.857849752587e+07, 4.417903733693e+07,
+      5.619508172140e+07, 8.801300794722e+07, 3.776090868196e+07, 5.640988154146e+07, 5.301169590643e+07, 3.951304543410e+07,
+      3.266306792623e+07, 3.776090868196e+07, 2.355900434848e+07, 2.864822312191e+07, 2.742690058480e+07, 2.426225820963e+07,
+      5.314289998501e+07, 5.640988154146e+07, 2.864822312191e+07, 4.951491977808e+07, 3.766756635178e+07, 3.573774179037e+07,
+      3.857849752587e+07, 5.301169590643e+07, 2.742690058480e+07, 3.766756635178e+07, 3.581721397511e+07, 2.851402009297e+07,
+      4.417903733693e+07, 3.951304543410e+07, 2.426225820963e+07, 3.573774179037e+07, 2.851402009297e+07, 3.010421352527e+07;
     // clang-format on
 
     // Check cell stiffness matrix
     for (unsigned i = 0; i < de.rows(); ++i)
       for (unsigned j = 0; j < de.cols(); ++j)
         REQUIRE(de(i, j) == Approx(de_check(i, j)).epsilon(Tolerance));
+  }
+
+  SECTION(
+      "GreenLagrangeHyperElastic check Truesdell tangent by finite "
+      "differences") {
+    unsigned id = 0;
+    auto material =
+        Factory<mpm::Material<Dim>, unsigned, const Json&>::instance()->create(
+            "GreenLagrangeHyperElastic3D", std::move(id), jmaterial);
+    mpm::dense_map state_vars = material->initialise_state_variables();
+    mpm::Material<Dim>::Vector6d zero_stress =
+        mpm::Material<Dim>::Vector6d::Zero();
+    Eigen::Matrix3d F = Eigen::Matrix3d::Identity();
+    F << 1.1, 0.15, 0.03, 0.02, 0.95, 0.07, 0.01, 0.04, 1.08;
+    const Eigen::Matrix3d identity = Eigen::Matrix3d::Identity();
+    const auto sigma_vec = material->compute_stress(
+        zero_stress, F, identity, particle.get(), &state_vars, dt);
+    const auto tangent = material->compute_consistent_tangent_matrix(
+        sigma_vec, zero_stress, F, identity, particle.get(), &state_vars, dt);
+    Eigen::Matrix3d sigma = Eigen::Matrix3d::Zero();
+    sigma(0, 0) = sigma_vec(0);
+    sigma(1, 1) = sigma_vec(1);
+    sigma(2, 2) = sigma_vec(2);
+    sigma(0, 1) = sigma(1, 0) = sigma_vec(3);
+    sigma(1, 2) = sigma(2, 1) = sigma_vec(4);
+    sigma(0, 2) = sigma(2, 0) = sigma_vec(5);
+
+    const double eps = 1.E-6;
+    for (unsigned col = 0; col < 6; ++col) {
+      Eigen::Matrix3d d = Eigen::Matrix3d::Zero();
+      if (col < 3)
+        d(col, col) = 1.0;
+      else {
+        const unsigned a = (col == 3 ? 0 : (col == 4 ? 1 : 0));
+        const unsigned b = (col == 3 ? 1 : (col == 4 ? 2 : 2));
+        d(a, b) = d(b, a) = 0.5;  // Engineering shear column
+      }
+      const auto plus = material->compute_stress(
+          zero_stress, F, identity + eps * d, particle.get(), &state_vars, dt);
+      const auto minus = material->compute_stress(
+          zero_stress, F, identity - eps * d, particle.get(), &state_vars, dt);
+      Eigen::Matrix3d dsigma = Eigen::Matrix3d::Zero();
+      const auto diff = (plus - minus) / (2.0 * eps);
+      dsigma(0, 0) = diff(0);
+      dsigma(1, 1) = diff(1);
+      dsigma(2, 2) = diff(2);
+      dsigma(0, 1) = dsigma(1, 0) = diff(3);
+      dsigma(1, 2) = dsigma(2, 1) = diff(4);
+      dsigma(0, 2) = dsigma(2, 0) = diff(5);
+      // Truesdell correction to the directional Cauchy stress derivative
+      const Eigen::Matrix3d truesdell =
+          dsigma - d * sigma - sigma * d + d.trace() * sigma;
+      const auto expected = mpm::math::voigt_form(truesdell, 1.0);
+      for (unsigned row = 0; row < 6; ++row)
+        REQUIRE(tangent(row, col) == Approx(expected(row)).epsilon(1.E-5));
+    }
   }
 }

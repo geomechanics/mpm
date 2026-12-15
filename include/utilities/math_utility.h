@@ -40,6 +40,11 @@ inline const Eigen::Matrix<double, 6, 1> voigt_form(
 inline const Eigen::Matrix<double, 6, 1> voigt_form(
     const Eigen::Matrix<double, 3, 3>& matrix_tensor, double shear_multiplier);
 
+//! Convert 2nd-order symmetric tensor from full matrix form to Mandel notation
+//! Wrapper function for voigt_form with shear_multiplier = sqrt(2.0)
+inline const Eigen::Matrix<double, 6, 1> mandel_form(
+    const Eigen::Matrix<double, 3, 3>& matrix_tensor);
+
 //! Compute principal stress/strain from given stress/strain in matrix form
 //! \param[in] matrix_tensor Tensor in matrix form
 //! \param[in] directors Eigen vector describing the rotation of the tensor to

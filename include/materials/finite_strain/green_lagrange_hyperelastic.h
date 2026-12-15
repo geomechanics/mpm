@@ -1,5 +1,5 @@
-#ifndef MPM_MATERIAL_HENCKY_HYPER_ELASTIC_H_
-#define MPM_MATERIAL_HENCKY_HYPER_ELASTIC_H_
+#ifndef MPM_MATERIAL_GREEN_LAGRANGE_HYPERELASTIC_H_
+#define MPM_MATERIAL_GREEN_LAGRANGE_HYPERELASTIC_H_
 
 #include <limits>
 
@@ -10,12 +10,17 @@
 
 namespace mpm {
 
-//! HenckyHyperElastic class
-//! \brief Hencky Hyper Elastic material model
-//! \details HenckyHyperElastic class stresses and strains
+//! GreenLagrangeHyperElastic class
+//! \brief Saint Venant-Kirchhoff hyperelastic material model
+//! \details Computes Green-Lagrange strain from the total deformation
+//! gradient and evaluates second Piola-Kirchhoff stress using the
+//! Saint Venant-Kirchhoff strain energy function.
+//! Stress is pushed forward to Cauchy stress, while the material
+//! elasticity tensor is transformed into the spatial Truesdell
+//! constitutive tangent for implicit updated-Lagrangian assembly.
 //! \tparam Tdim Dimension
 template <unsigned Tdim>
-class HenckyHyperElastic : public Material<Tdim> {
+class GreenLagrangeHyperElastic : public Material<Tdim> {
  public:
   //! Define a vector of 6 dof
   using Vector6d = Eigen::Matrix<double, 6, 1>;
@@ -24,16 +29,17 @@ class HenckyHyperElastic : public Material<Tdim> {
 
   //! Constructor with id
   //! \param[in] material_properties Material properties
-  HenckyHyperElastic(unsigned id, const Json& material_properties);
+  GreenLagrangeHyperElastic(unsigned id, const Json& material_properties);
 
   //! Destructor
-  ~HenckyHyperElastic() override {};
+  ~GreenLagrangeHyperElastic() override {};
 
   //! Delete copy constructor
-  HenckyHyperElastic(const HenckyHyperElastic&) = delete;
+  GreenLagrangeHyperElastic(const GreenLagrangeHyperElastic&) = delete;
 
-  //! Delete assignement operator
-  HenckyHyperElastic& operator=(const HenckyHyperElastic&) = delete;
+  //! Delete assignment operator
+  GreenLagrangeHyperElastic& operator=(const GreenLagrangeHyperElastic&) =
+      delete;
 
   //! Initialise history variables
   //! \retval state_vars State variables with history
@@ -72,7 +78,7 @@ class HenckyHyperElastic : public Material<Tdim> {
   //! velocity
   //! \param[in] lin_a Scheme dependent kinematic linearization parameter -
   //! acceleration
-  //! \retval dmatrix Constitutive relations mattrix
+  //! \retval dmatrix Spatial Truesdell constitutive tangent in Voigt notation
   Matrix6x6 compute_consistent_tangent_matrix(
       const Vector6d& stress, const Vector6d& prev_stress,
       const Eigen::Matrix<double, 3, 3>& deformation_gradient,
@@ -90,9 +96,12 @@ class HenckyHyperElastic : public Material<Tdim> {
 
  private:
   //! Compute elastic tensor
-  bool compute_elastic_tensor();
+  bool compute_elastic_tensor_mandel();
 
- private:
+  //! Construct 6x6 Mandel push-forward operator from deformation gradient
+  static Matrix6x6 mandel_push_forward_operator(
+      const Eigen::Matrix<double, 3, 3>& deformation_gradient);
+
   //! Elastic stiffness matrix
   Matrix6x6 de_;
   //! Density
@@ -105,9 +114,9 @@ class HenckyHyperElastic : public Material<Tdim> {
   double mu_{std::numeric_limits<double>::max()};
   //! lambda of Lame's constants
   double lambda_{std::numeric_limits<double>::max()};
-};  // HenckyHyperElastic class
+};  // GreenLagrangeHyperElastic class
 }  // namespace mpm
 
-#include "hencky_hyper_elastic.tcc"
+#include "green_lagrange_hyperelastic.tcc"
 
-#endif  // MPM_MATERIAL_HENCKY_HYPER_ELASTIC_H
+#endif  // MPM_MATERIAL_GREEN_LAGRANGE_HYPERELASTIC_H

@@ -13,7 +13,13 @@ namespace mpm {
 
 namespace mohrcoulomb {
 //! Failure state
-enum FailureState { Elastic = 0, Shear = 1, Tensile = 2, Separated = 3 };
+enum FailureState {
+  Elastic = 0,
+  Shear = 1,
+  Tensile = 2,
+  ShearTensile = 3,
+  Separated = 4
+};
 }  // namespace mohrcoulomb
 
 //! MohrCoulomb class
@@ -23,10 +29,16 @@ enum FailureState { Elastic = 0, Shear = 1, Tensile = 2, Separated = 3 };
 template <unsigned Tdim>
 class MohrCoulomb : public InfinitesimalElastoPlastic<Tdim> {
  public:
+  //! Define a vector of 2 dof
+  using Vector2d = Eigen::Matrix<double, 2, 1>;
+  //! Define a vector of 3 dof
+  using Vector3d = Eigen::Matrix<double, 3, 1>;
   //! Define a vector of 6 dof
   using Vector6d = Eigen::Matrix<double, 6, 1>;
   //! Define a Matrix of 6 x 6
   using Matrix6x6 = Eigen::Matrix<double, 6, 6>;
+  //! Define a Matrix of 3 x 3
+  using Matrix3x3 = Eigen::Matrix<double, 3, 3>;
 
   //! Constructor with id and material properties
   //! \param[in] material_properties Material properties
@@ -69,15 +81,16 @@ class MohrCoulomb : public InfinitesimalElastoPlastic<Tdim> {
   //! \param[in] stress Stress
   //! \param[in] state_vars History-dependent state variables
   //! \retval status of computation of stress invariants
-  bool compute_stress_invariants(const Vector6d& stress,
-                                 mpm::dense_map* state_vars);
+  void compute_stress_invariants(const Vector6d& stress,
+                                 mpm::dense_map* state_vars,
+                                 Vector3d& invariants);
 
   //! Compute yield function and yield state
   //! \param[in] state_vars History-dependent state variables
   //! \retval yield_type Yield type (elastic, shear or tensile)
   mpm::mohrcoulomb::FailureState compute_yield_state(
       Eigen::Matrix<double, 2, 1>* yield_function,
-      const mpm::dense_map& state_vars);
+      const mpm::dense_map& state_vars, Vector3d& invariants, double tolerance);
 
   //! Compute dF/dSigma and dP/dSigma
   //! \param[in] yield_type Yield type (elastic, shear or tensile)
@@ -85,12 +98,11 @@ class MohrCoulomb : public InfinitesimalElastoPlastic<Tdim> {
   //! \param[in] stress Stress
   //! \param[in] df_dsigma dF/dSigma
   //! \param[in] dp_dsigma dP/dSigma
-  //! \param[in] dp_dq dP / dq
   //! \param[in] softening Softening parameter
   void compute_df_dp(mpm::mohrcoulomb::FailureState yield_type,
-                     const mpm::dense_map* state_vars, const Vector6d& stress,
-                     Vector6d* df_dsigma, Vector6d* dp_dsigma, double* dp_dq,
-                     double* softening);
+                     const mpm::dense_map* state_vars, Vector3d& invariants, const Vector6d& stress,
+                     Vector6d* df_dsigma, Vector6d* dp_dsigma,
+                     Matrix6x6* d2p_dsigma2, double* softening, double pdstrain);
 
  protected:
   //! material id
@@ -127,6 +139,33 @@ class MohrCoulomb : public InfinitesimalElastoPlastic<Tdim> {
   inline double check_low(double val) {
     return (val > 1.0e-15 ? val : 1.0e-15);
   }
+  void update_softening_parameters(mpm::dense_map* state_vars, Eigen::Matrix<double, 2, 1>& pdstrain);
+  std::tuple<Vector6d, Vector6d, bool> compute_single_surface_return(
+      mpm::mohrcoulomb::FailureState yield_type, double yield_function,
+      const Vector6d& current_stress, const Vector6d& trial_stress, const Matrix6x6& de,
+      mpm::dense_map* state_vars, Vector3d& invariants,
+      double& dlambda_single, Eigen::Matrix<double, 2, 1>& pdstrain,
+      const Eigen::Matrix<double, 6, 1>& last_plastic_strain_t, const Eigen::Matrix<double, 6, 1>& last_plastic_strain_s);
+
+  //! Compute corner return mapping for multi-surface failure
+  std::tuple<Vector6d, Vector6d, Vector6d, bool> compute_corner_return(
+      const Vector6d& current_stress, const Vector6d& trial_stress, const Matrix6x6& de,
+      mpm::dense_map* state_vars, Vector3d& invariants,
+      const Eigen::Matrix<double, 2, 1>& yield_function,
+      Eigen::Matrix<double, 2, 1>& dlambda, Eigen::Matrix<double, 2, 1>& pdstrain,
+      const Eigen::Matrix<double, 6, 1>& last_plastic_strain_t, const Eigen::Matrix<double, 6, 1>& last_plastic_strain_s);
+
+  //! Enforce corner return mapping to apex
+  std::tuple<Vector6d, Vector6d, Vector6d> enforce_corner_return(
+      const Vector6d& trial_stress, const Matrix6x6& de,
+      mpm::dense_map* state_vars, Vector3d& invariants,
+      const Eigen::Matrix<double, 2, 1>& yield_function,
+      Eigen::Matrix<double, 2, 1>& dlambda, Eigen::Matrix<double, 2, 1>& pdstrain);
+
+  // Rounded Rankine Lode Function
+  double R_t(double theta, double et);
+  // Menétrey-Willam Lode Function
+  double R_mw(double theta, double phi);
 
   //! Density
   double density_{std::numeric_limits<double>::max()};
@@ -168,7 +207,19 @@ class MohrCoulomb : public InfinitesimalElastoPlastic<Tdim> {
       {0, mpm::mohrcoulomb::FailureState::Elastic},
       {1, mpm::mohrcoulomb::FailureState::Shear},
       {2, mpm::mohrcoulomb::FailureState::Tensile},
-      {3, mpm::mohrcoulomb::FailureState::Separated}};
+      {3, mpm::mohrcoulomb::FailureState::ShearTensile},
+      {4, mpm::mohrcoulomb::FailureState::Separated}};
+
+  // Parameters for return mapping algorithm
+  //! Absolute tolerance
+  double abs_tol_{1.e-10};
+  //! Relative tolerance
+  double rel_tol_{1.e-4};
+  //! Maximum number of iterations
+  unsigned max_iter_{15};
+
+  //! Mandatory tolerance
+  double mandatory_tolerance_{1.0e-2};
 };  // MohrCoulomb class
 }  // namespace mpm
 

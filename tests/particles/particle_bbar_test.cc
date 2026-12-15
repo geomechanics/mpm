@@ -1,6 +1,5 @@
-#include <limits>
-
 #include "catch.hpp"
+#include <limits>
 
 #include "cell.h"
 #include "element.h"
@@ -288,6 +287,33 @@ TEST_CASE("ParticleBbar is checked for 2D case", "[particle][2D][Bbar]") {
     // Check stress
     for (unsigned i = 0; i < stress.rows(); ++i)
       REQUIRE(particle->stress()(i) == Approx(stress(i)).epsilon(Tolerance));
+
+    // Check Rayleigh damping force
+    double rayleigh_alpha = 1.0;
+    double rayleigh_beta = 0.01;
+
+    particle->map_rayleigh_damping_force(rayleigh_alpha, rayleigh_beta, dt);
+
+    Eigen::Matrix<double, 4, Dim> expected_rayleigh_force;
+    // clang-format off
+    expected_rayleigh_force <<  46977.02916153844,  222578.38851730767, 
+                               -23488.51458076921,  128999.33019423074, 
+                                -93954.0583230769, -152737.84477499998, 
+                                70465.54374230767, -199839.87393653844;
+    // clang-format on
+
+    // Check nodal Rayleigh force
+    for (unsigned i = 0; i < expected_rayleigh_force.rows(); ++i) {
+      for (unsigned j = 0; j < expected_rayleigh_force.cols(); ++j) {
+        REQUIRE(nodes[i]->external_force(phase)[j] ==
+                Approx(expected_rayleigh_force(i, j)).epsilon(Tolerance));
+      }
+    }
+
+    for (unsigned i = 0; i < nodes.size(); ++i) {
+      nodes[i]->update_external_force(false, phase,
+                                      Eigen::Matrix<double, Dim, 1>::Zero());
+    }
 
     // Internal force
     Eigen::Matrix<double, 4, 2> internal_force;
@@ -634,6 +660,37 @@ TEST_CASE("ParticleBbar is checked for 3D case", "[particle][3D][Bbar]") {
     // Check stress
     for (unsigned i = 0; i < stress.rows(); ++i)
       REQUIRE(particle->stress()(i) == Approx(stress(i)).epsilon(Tolerance));
+
+    // Check Rayleigh damping force
+    double rayleigh_alpha = 1.0;
+    double rayleigh_beta = 0.01;
+
+    particle->map_rayleigh_damping_force(rayleigh_alpha, rayleigh_beta, dt);
+
+    Eigen::Matrix<double, 8, Dim> expected_rayleigh_force;
+    // clang-format off
+    expected_rayleigh_force <<   624875.9303213941,   711942.920598798,   810899.7277322114, 
+                                -672435.1977454325,  777747.4586877401,  1090470.9692293266, 
+                                -595811.9335622594, -97564.62560985563,   1231648.771501442, 
+                                516546.48785552866,  -506352.761761298,   836821.5429677883, 
+                                 532399.5769968748,  539951.1215675479,  -621662.6580360575, 
+                                 -548252.666138221,  293478.2398766825, -395935.04701009596, 
+                               -128145.80389254783, -916248.7163891825, -1811359.9805899034, 
+                                 270823.6061646632, -810953.6369704325, -1156883.3257947112;
+    // clang-format on
+
+    // Check nodal Rayleigh force
+    for (unsigned i = 0; i < expected_rayleigh_force.rows(); ++i) {
+      for (unsigned j = 0; j < expected_rayleigh_force.cols(); ++j) {
+        REQUIRE(nodes[i]->external_force(phase)[j] ==
+                Approx(expected_rayleigh_force(i, j)).epsilon(Tolerance));
+      }
+    }
+
+    for (unsigned i = 0; i < nodes.size(); ++i) {
+      nodes[i]->update_external_force(false, phase,
+                                      Eigen::Matrix<double, Dim, 1>::Zero());
+    }
 
     // Internal force
     Eigen::Matrix<double, 8, 3> internal_force;

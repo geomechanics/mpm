@@ -1756,23 +1756,97 @@ void mpm::MPMBase<Tdim>::particle_entity_sets(bool check_duplicates) {
 // Initialise Damping
 template <unsigned Tdim>
 bool mpm::MPMBase<Tdim>::initialise_damping(const Json& damping_props) {
-
   // Read damping JSON object
   bool status = true;
   try {
-    // Read damping type
+    // Read damping type and associated properties
     std::string type = damping_props.at("type").template get<std::string>();
-    if (type == "Cundall") damping_type_ = mpm::Damping::Cundall;
+    if (type == "Cundall") {
+      // Assign Cundall damping
+      damping_type_ = mpm::Damping::Cundall;
+      // Assign damping factor
+      damping_factor_ =
+          damping_props.at("damping_factor").template get<double>();
+    } else if (type == "Rayleigh") {
+      // Assign Rayleigh damping
+      damping_type_ = mpm::Damping::Rayleigh;
+      rayleigh_damping_ = true;
 
-    // Read damping factor
-    damping_factor_ = damping_props.at("damping_factor").template get<double>();
+      // Calculate and assign damping parameters
+      // Read targeted damping frequencies
+      std::vector<double> frequencies =
+          damping_props.at("frequencies").template get<std::vector<double>>();
+      // Get number of frequencies provided
+      unsigned l_frequencies = frequencies.size();
 
+      // Read targeted damping ratios
+      std::vector<double> damping_ratios =
+          damping_props.at("damping_ratios")
+              .template get<std::vector<double>>();
+      // Get number of damping_ratios provided
+      unsigned l_damping_ratios = damping_ratios.size();
+
+      // Compute and assign Rayleigh damping coefficients
+      if ((l_frequencies == l_damping_ratios) && (l_frequencies == 1)) {
+        // Ensure no divide by zero case.
+        if (frequencies.at(0) == 0.0)
+          throw std::runtime_error(
+              "Rayleigh damping: Provided frequencies must not be 0.");
+        // For single pair, assume central frequency -->
+        // d(\xi)/d(\omega)=0
+        rayleigh_alpha_ =
+            damping_ratios.at(0) * (2.0 * M_PI * frequencies.at(0));
+        rayleigh_beta_ =
+            damping_ratios.at(0) / (2.0 * M_PI * frequencies.at(0));
+        double test = 1.0 / 0.0;
+      } else if ((l_frequencies == l_damping_ratios) && (l_frequencies == 2)) {
+        // Ensure no divide by 0 error
+        if (frequencies.at(0) == frequencies.at(1))
+          throw std::runtime_error(
+              "Rayleigh damping: Provided frequencies must not match.");
+        // For double pair
+        rayleigh_alpha_ = 4.0 * M_PI * frequencies.at(0) * frequencies.at(1) *
+                          (damping_ratios.at(0) * frequencies.at(1) -
+                           damping_ratios.at(1) * frequencies.at(0)) /
+                          (frequencies.at(1) * frequencies.at(1) -
+                           frequencies.at(0) * frequencies.at(0));
+        rayleigh_beta_ = (damping_ratios.at(1) * frequencies.at(1) -
+                          damping_ratios.at(0) * frequencies.at(0)) /
+                         (M_PI * (frequencies.at(1) * frequencies.at(1) -
+                                  frequencies.at(0) * frequencies.at(0)));
+      } else if (l_frequencies > 2) {
+        // No direct solution for above two pairs.
+        throw std::runtime_error(
+            "Rayleigh damping: Reduce the number of frequencies provided to 2 "
+            "or below.");
+      } else if (l_frequencies != l_damping_ratios) {
+        // If not enough or too many damping ratios are provided.
+        throw std::runtime_error(
+            "Rayleigh damping: Number of provided frequencies and damping "
+            "ratios must match.");
+      }
+
+      // Check that damping ratios are non-negative
+      if ((rayleigh_alpha_ < 0) || (rayleigh_beta_ < 0))
+        throw std::runtime_error(
+            "Rayleigh damping: Provided input parameters lead to negative "
+            "damping coefficients.");
+    } else {
+      throw std::runtime_error(
+          "Damping type \"" + type +
+          "\" is not recognised; use \"Cundall\" or \"Rayleigh\"");
+    }
   } catch (std::exception& exception) {
     console_->warn("#{}: Damping parameters are not properly specified; {}",
                    __LINE__, exception.what());
     status = false;
+    // Reset variables
+    damping_type_ = mpm::Damping::None;
+    damping_factor_ = 0.0;
+    rayleigh_damping_ = false;
+    rayleigh_alpha_ = 0.0;
+    rayleigh_beta_ = 0.0;
   }
-
   return status;
 }
 

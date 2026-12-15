@@ -42,11 +42,6 @@ namespace mpm {
 //! Tensor: Symmetric tensor arranged in voigt notation
 enum class VariableType { Scalar, Vector, Tensor };
 
-//! Damping type
-//! None: No damping is specified
-//! Cundall: Cundall damping
-enum class Damping { None, Cundall };
-
 //! Velocity update type
 extern std::map<std::string, mpm::VelocityUpdate> VelocityUpdateType;
 
@@ -105,6 +100,21 @@ class MPMBase : public MPM {
 
   //! Return mesh for testing
   std::shared_ptr<mpm::Mesh<Tdim>> mesh() { return mesh_; }
+
+  //! Initialise damping
+  //! \param[in] damping_props Damping properties
+  bool initialise_damping(const Json& damping_props);
+
+  //! Return damping type for testing
+  mpm::Damping damping_type() const { return damping_type_; }
+
+  //! Return Cundall damping factor for testing
+  double damping_factor() const { return damping_factor_; }
+
+  //! Return Rayleigh damping coefficients {alpha, beta} for testing
+  std::pair<double, double> rayleigh_coefficients() const {
+    return {rayleigh_alpha_, rayleigh_beta_};
+  }
 
  protected:
   //! Initialise implicit solver
@@ -216,10 +226,6 @@ class MPMBase : public MPM {
       const Json& mesh_prop,
       const std::shared_ptr<mpm::IOMesh<Tdim>>& particle_io);
 
-  //! Initialise damping
-  //! \param[in] damping_props Damping properties
-  bool initialise_damping(const Json& damping_props);
-
   //! Initialise nonlocal mesh
   //! \param[in] mesh_prop Mesh properties
   void initialise_nonlocal_mesh(const Json& mesh_prop);
@@ -297,6 +303,12 @@ class MPMBase : public MPM {
   mpm::Damping damping_type_{mpm::Damping::None};
   //! Damping factor
   double damping_factor_{0.};
+  //! Rayleigh damping
+  bool rayleigh_damping_{false};
+  //! Rayleigh damping mass weighting coefficient
+  double rayleigh_alpha_{0.};
+  //! Rayleigh damping stiffness weighting coefficient
+  double rayleigh_beta_{0.};
   //! Locate particles
   bool locate_particles_{true};
   //! Absorbing Boundary Variables

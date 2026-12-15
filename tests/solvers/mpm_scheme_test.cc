@@ -193,21 +193,29 @@ TEST_CASE("Stress update is checked for USF, USL and MUSL",
     // Compute forces
     REQUIRE_NOTHROW(mpm_scheme->compute_forces(
         gravity, phase, step, false, false,
-        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false));
+        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false, false, 0.0, 0.0));
 
     REQUIRE_NOTHROW(mpm_scheme->compute_forces(
         gravity, phase, step, true, false,
-        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false));
+        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false, false, 0.0, 0.0));
 
     // Particle kinematics
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
-        mpm::VelocityUpdate::PIC, 0.0, phase, "Cundall", 0.02, step));
+        mpm::VelocityUpdate::PIC, 0.0, phase, mpm::Damping::Cundall, 0.02,
+        step));
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
-        mpm::VelocityUpdate::FLIP, 1.0, phase, "Cundall", 0.02, step));
+        mpm::VelocityUpdate::FLIP, 1.0, phase, mpm::Damping::Cundall, 0.02,
+        step));
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
-        mpm::VelocityUpdate::PIC, 0.0, phase, "None", 0.02, step));
+        mpm::VelocityUpdate::PIC, 0.0, phase, mpm::Damping::Rayleigh, 0.02,
+        step));
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
-        mpm::VelocityUpdate::FLIP, 1.0, phase, "None", 0.02, step));
+        mpm::VelocityUpdate::FLIP, 1.0, phase, mpm::Damping::Rayleigh, 0.02,
+        step));
+    REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
+        mpm::VelocityUpdate::PIC, 0.0, phase, mpm::Damping::None, 0.02, step));
+    REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
+        mpm::VelocityUpdate::FLIP, 1.0, phase, mpm::Damping::None, 0.02, step));
 
     // Update Stress Last
     REQUIRE_NOTHROW(mpm_scheme->postcompute_stress_strain(phase, true));
@@ -240,21 +248,29 @@ TEST_CASE("Stress update is checked for USF, USL and MUSL",
     // Compute forces
     REQUIRE_NOTHROW(mpm_scheme->compute_forces(
         gravity, phase, step, false, false,
-        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false));
+        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false, false, 0.0, 0.0));
 
     REQUIRE_NOTHROW(mpm_scheme->compute_forces(
         gravity, phase, step, true, false,
-        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false));
+        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false, false, 0.0, 0.0));
 
     // Particle kinematics
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
-        mpm::VelocityUpdate::PIC, 0.0, phase, "Cundall", 0.02, step));
+        mpm::VelocityUpdate::PIC, 0.0, phase, mpm::Damping::Cundall, 0.02,
+        step));
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
-        mpm::VelocityUpdate::FLIP, 1.0, phase, "Cundall", 0.02, step));
+        mpm::VelocityUpdate::FLIP, 1.0, phase, mpm::Damping::Cundall, 0.02,
+        step));
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
-        mpm::VelocityUpdate::PIC, 0.0, phase, "None", 0.02, step));
+        mpm::VelocityUpdate::PIC, 0.0, phase, mpm::Damping::Rayleigh, 0.02,
+        step));
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
-        mpm::VelocityUpdate::FLIP, 1.0, phase, "None", 0.02, step));
+        mpm::VelocityUpdate::FLIP, 1.0, phase, mpm::Damping::Rayleigh, 0.02,
+        step));
+    REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
+        mpm::VelocityUpdate::PIC, 0.0, phase, mpm::Damping::None, 0.02, step));
+    REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
+        mpm::VelocityUpdate::FLIP, 1.0, phase, mpm::Damping::None, 0.02, step));
 
     // Update Stress Last
     REQUIRE_NOTHROW(mpm_scheme->postcompute_stress_strain(phase, true));
@@ -287,21 +303,29 @@ TEST_CASE("Stress update is checked for USF, USL and MUSL",
     // Compute forces
     REQUIRE_NOTHROW(mpm_scheme->compute_forces(
         gravity, phase, step, false, false,
-        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false));
+        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false, false, 0.0, 0.0));
 
     REQUIRE_NOTHROW(mpm_scheme->compute_forces(
         gravity, phase, step, true, false,
-        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false));
+        Eigen::Matrix<double, Dim, 1>::Zero(), 0.0, false, false, 0.0, 0.0));
 
     // Particle kinematics
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
-        mpm::VelocityUpdate::PIC, 0.0, phase, "Cundall", 0.02, step));
+        mpm::VelocityUpdate::PIC, 0.0, phase, mpm::Damping::Cundall, 0.02,
+        step));
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
-        mpm::VelocityUpdate::FLIP, 1.0, phase, "Cundall", 0.02, step));
+        mpm::VelocityUpdate::FLIP, 1.0, phase, mpm::Damping::Cundall, 0.02,
+        step));
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
-        mpm::VelocityUpdate::PIC, 0.0, phase, "None", 0.02, step));
+        mpm::VelocityUpdate::PIC, 0.0, phase, mpm::Damping::Rayleigh, 0.02,
+        step));
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
-        mpm::VelocityUpdate::FLIP, 1.0, phase, "None", 0.02, step));
+        mpm::VelocityUpdate::FLIP, 1.0, phase, mpm::Damping::Rayleigh, 0.02,
+        step));
+    REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
+        mpm::VelocityUpdate::PIC, 0.0, phase, mpm::Damping::None, 0.02, step));
+    REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
+        mpm::VelocityUpdate::FLIP, 1.0, phase, mpm::Damping::None, 0.02, step));
 
     // Update Stress Last
     REQUIRE_NOTHROW(mpm_scheme->postcompute_stress_strain(phase, true));
@@ -337,16 +361,22 @@ TEST_CASE("Stress update is checked for USF, USL and MUSL",
     REQUIRE_NOTHROW(mpm_scheme->precompute_stress_strain(phase, true));
 
     // Compute forces
-    REQUIRE_NOTHROW(
-        mpm_scheme->compute_forces(gravity, phase, step, false, false));
-    REQUIRE_NOTHROW(
-        mpm_scheme->compute_forces(gravity, phase, step, true, false));
+    REQUIRE_NOTHROW(mpm_scheme->compute_forces(gravity, phase, step, false,
+                                               false, false, 0.0, 0.0));
+    REQUIRE_NOTHROW(mpm_scheme->compute_forces(gravity, phase, step, true,
+                                               false, false, 0.0, 0.0));
 
     // Particle kinematics
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
-        mpm::VelocityUpdate::PIC, 0.0, phase, "None", 0.02, step));
+        mpm::VelocityUpdate::PIC, 0.0, phase, mpm::Damping::Rayleigh, 0.02,
+        step));
     REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
-        mpm::VelocityUpdate::PIC, 0.0, phase, "None", 0.02, step));
+        mpm::VelocityUpdate::FLIP, 1.0, phase, mpm::Damping::Rayleigh, 0.02,
+        step));
+    REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
+        mpm::VelocityUpdate::PIC, 0.0, phase, mpm::Damping::None, 0.02, step));
+    REQUIRE_NOTHROW(mpm_scheme->compute_particle_kinematics(
+        mpm::VelocityUpdate::PIC, 0.0, phase, mpm::Damping::None, 0.02, step));
 
     // Update Stress Last
     REQUIRE_NOTHROW(mpm_scheme->postcompute_stress_strain(phase, true));

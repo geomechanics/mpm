@@ -259,7 +259,7 @@ bool mpm::MPMExplicitTwoPhase<Tdim>::solve() {
     // Update stress first
     if (this->stress_update_ == "usf") this->compute_stress_strain();
 
-      // Spawn a task for external force
+    // Spawn a task for external force
 #pragma omp parallel sections
     {
 #pragma omp section

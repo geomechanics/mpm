@@ -139,7 +139,7 @@ bool mpm::MPMExplicit<Tdim>::solve() {
     contact_->initialise();
 
     // Mass momentum and compute velocity at nodes
-    mpm_scheme_->compute_nodal_kinematics(velocity_update_, phase);
+    mpm_scheme_->compute_nodal_kinematics(velocity_update_, phase, step_);
 
     // Map material properties to nodes
     contact_->compute_contact_forces();
@@ -178,7 +178,7 @@ bool mpm::MPMExplicit<Tdim>::solve() {
                                              step_);
 
     // Mass momentum and compute velocity at nodes
-    mpm_scheme_->postcompute_nodal_kinematics(velocity_update_, phase);
+    mpm_scheme_->postcompute_nodal_kinematics(velocity_update_, phase, step_);
 
     // Update Stress Last
     mpm_scheme_->postcompute_stress_strain(phase, pressure_smoothing_);

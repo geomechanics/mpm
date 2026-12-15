@@ -26,8 +26,9 @@ class MPMScheme {
   //! Compute nodal kinematics - map mass and momentum to nodes
   //! \param[in] velocity_update Method to update nodal velocity
   //! \param[in] phase Phase to smooth pressure
+  //! \param[in] step Number of step in solver
   virtual inline void compute_nodal_kinematics(
-      mpm::VelocityUpdate velocity_update, unsigned phase);
+      mpm::VelocityUpdate velocity_update, unsigned phase, unsigned step);
 
   //! Compute stress and strain
   //! \param[in] phase Phase to smooth pressure
@@ -84,8 +85,9 @@ class MPMScheme {
   //! Postcompute nodal kinematics - map mass and momentum to nodes
   //! \param[in] velocity_update Method to update nodal velocity
   //! \param[in] phase Phase to smooth pressure
+  //! \param[in] step Number of step in solver
   virtual inline void postcompute_nodal_kinematics(
-      mpm::VelocityUpdate velocity_update, unsigned phase) = 0;
+      mpm::VelocityUpdate velocity_update, unsigned phase, unsigned step) = 0;
 
   //! Compute particle location
   //! \param[in] locate_particles Flag to enable locate particles, if set to

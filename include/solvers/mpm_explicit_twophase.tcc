@@ -250,6 +250,9 @@ bool mpm::MPMExplicitTwoPhase<Tdim>::solve() {
       }  // Wait to complete
     }
 
+    // Update nodal velocity constraints
+    mesh_->update_nodal_velocity_constraints(this->step_ * this->dt_);
+
     // Compute nodal velocity at the begining of time step
     mesh_->iterate_over_nodes_predicate(
         std::bind(&mpm::NodeBase<Tdim>::compute_velocity,
@@ -362,7 +365,7 @@ bool mpm::MPMExplicitTwoPhase<Tdim>::solve() {
         std::placeholders::_1, this->dt_, velocity_update_, blending_ratio_));
 
     // Apply particle velocity constraints
-    mesh_->apply_particle_velocity_constraints();
+    mesh_->apply_particle_velocity_constraints(this->step_ * this->dt_);
 
     // Update Stress Last
     if (this->stress_update_ == "usl") this->compute_stress_strain();

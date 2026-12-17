@@ -20,13 +20,15 @@ class MPMSchemeNewmark : public MPMScheme<Tdim> {
                    double beta, double gamma);
 
   //! Intialize
-  inline void initialise(bool bbar_patch_average = false) override;
+  inline void initialise(unsigned step,
+                         bool bbar_patch_average = false) override;
 
   //! Compute nodal kinematics - map mass, momentum and inertia to nodes
   //! \param[in] velocity_update Method to update nodal velocity
   //! \param[in] phase Phase to smooth pressure
+  //! \param[in] step Number of step in solver
   inline void compute_nodal_kinematics(mpm::VelocityUpdate velocity_update,
-                                       unsigned phase) override;
+                                       unsigned phase, unsigned step) override;
 
   //! Compute stress and strain
   //! \param[in] phase Phase to smooth pressure
@@ -61,8 +63,10 @@ class MPMSchemeNewmark : public MPMScheme<Tdim> {
   //! Postcompute nodal kinematics - map mass and momentum to nodes
   //! \param[in] velocity_update Method to update nodal velocity
   //! \param[in] phase Phase to smooth pressure
+  //! \param[in] step Number of step in solver
   inline void postcompute_nodal_kinematics(mpm::VelocityUpdate velocity_update,
-                                           unsigned phase) override;
+                                           unsigned phase,
+                                           unsigned step) override;
 
   //! Stress update scheme
   //! \retval scheme Stress update scheme

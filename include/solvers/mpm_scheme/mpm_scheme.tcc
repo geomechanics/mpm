@@ -16,7 +16,8 @@ mpm::MPMScheme<Tdim>::MPMScheme(const std::shared_ptr<mpm::Mesh<Tdim>>& mesh,
 
 //! Initialize nodes, cells and shape functions
 template <unsigned Tdim>
-inline void mpm::MPMScheme<Tdim>::initialise(bool bbar_patch_average) {
+inline void mpm::MPMScheme<Tdim>::initialise(unsigned step,
+                                             bool bbar_patch_average) {
 #pragma omp parallel sections
   {
     // Spawn a task for initialising nodes and cells
@@ -29,12 +30,32 @@ inline void mpm::MPMScheme<Tdim>::initialise(bool bbar_patch_average) {
       mesh_->iterate_over_cells(
           std::bind(&mpm::Cell<Tdim>::activate_nodes, std::placeholders::_1));
     }
+  }
+
+  // Apply point velocity constraints
+  mesh_->assign_point_velocity_constraints(step * dt_);
+
+#pragma omp parallel sections
+  {
     // Spawn a task for particles
 #pragma omp section
     {
       // Iterate over each particle to compute shapefn
       mesh_->iterate_over_particles(std::bind(
           &mpm::ParticleBase<Tdim>::compute_shapefn, std::placeholders::_1));
+    }
+
+    // Spawn a task for points
+#pragma omp section
+    {
+      // Iterate over each point to compute shapefn
+      mesh_->iterate_over_points(std::bind(
+          &mpm::PointBase<Tdim>::compute_shapefn, std::placeholders::_1));
+
+      // Initialise point properties
+      mesh_->iterate_over_points(
+          std::bind(&mpm::PointBase<Tdim>::initialise_properties,
+                    std::placeholders::_1, dt_));
     }
   }  // Wait to complete
 
@@ -45,7 +66,7 @@ inline void mpm::MPMScheme<Tdim>::initialise(bool bbar_patch_average) {
 //! Compute nodal kinematics - map mass and momentum to nodes
 template <unsigned Tdim>
 inline void mpm::MPMScheme<Tdim>::compute_nodal_kinematics(
-    mpm::VelocityUpdate velocity_update, unsigned phase) {
+    mpm::VelocityUpdate velocity_update, unsigned phase, unsigned step) {
   // Assign mass and momentum to nodes
   mesh_->iterate_over_particles(
       std::bind(&mpm::ParticleBase<Tdim>::map_mass_momentum_to_nodes,
@@ -66,6 +87,9 @@ inline void mpm::MPMScheme<Tdim>::compute_nodal_kinematics(
                   false, phase, std::placeholders::_2));
   }
 #endif
+
+  // Update nodal velocity constraints
+  mesh_->update_nodal_velocity_constraints(step * dt_);
 
   // Compute nodal velocity
   mesh_->iterate_over_nodes_predicate(
@@ -240,7 +264,12 @@ inline void mpm::MPMScheme<Tdim>::compute_particle_kinematics(
                 std::placeholders::_1, dt_, velocity_update, blending_ratio));
 
   // Apply particle velocity constraints
-  mesh_->apply_particle_velocity_constraints();
+  mesh_->apply_particle_velocity_constraints(step * dt_);
+
+  // Iterate over each point to compute updated position
+  mesh_->iterate_over_points(
+      std::bind(&mpm::PointBase<Tdim>::compute_updated_position,
+                std::placeholders::_1, dt_));
 }
 
 // Locate particles
@@ -261,4 +290,19 @@ inline void mpm::MPMScheme<Tdim>::locate_particles(bool locate_particles) {
   if (!unlocatable_particles.empty() && !locate_particles)
     for (const auto& remove_particle : unlocatable_particles)
       mesh_->remove_particle(remove_particle);
+
+  // Locate points
+  auto unlocatable_points = mesh_->locate_points_mesh();
+
+  // Throw error with listed unlocatable points
+  if (!unlocatable_points.empty() && locate_particles) {
+    std::ostringstream unloc_pt;
+    for (const auto& point : unlocatable_points) unloc_pt << point->id() << " ";
+    throw std::runtime_error("Point(s) outside the mesh domain: " +
+                             unloc_pt.str());
+  }
+  // If unable to locate points remove points
+  if (!unlocatable_points.empty() && !locate_particles)
+    for (const auto& remove_point : unlocatable_points)
+      mesh_->remove_point(remove_point);
 }
